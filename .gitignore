@@ -4,3 +4,6 @@ Thumbs.db
 .vscode/
 node_modules/
 *.log
+
+# 本机 QQ 空间 Cookie（只在本机保存，绝不提交到仓库）
+qzone-cookie.txt
