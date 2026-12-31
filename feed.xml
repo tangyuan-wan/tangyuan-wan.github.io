@@ -3,27 +3,47 @@
   <channel>
     <title>代码与日常 · 文章更新</title>
     <link>https://tangyuan-wan.github.io/</link>
-    <description>tangyuan-wan 的个人博客：记录桌面工具开发、版本发布与使用说明，并提供安装包下载和软件自动更新接口。</description>
+    <description>tangyuan-wan 的个人博客：记录桌面与移动端工具开发、版本发布与使用说明，并提供安装包下载和软件自动更新接口。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 15:22:45 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 15:38:45 GMT</lastBuildDate>
 
     <item>
-      <title>PicMatch v1.0 发布：本地图片查重与相似图整理</title>
-      <link>https://tangyuan-wan.github.io/#/post/picmatch-1-0-release</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/picmatch-1-0-release</guid>
-      <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
-      <description>第一版正式打包发布。扫描文件夹、分组预览相似图片、确认后再清理，全程只在本地运行。</description>
-    <category>版本发布</category>
-    <category>PicMatch</category>
+      <title>简读屋：三端共用书库与加密云同步的本地阅读器</title>
+      <link>https://tangyuan-wan.github.io/#/post/jianyue-local-reader</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/jianyue-local-reader</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>Windows、Android、HarmonyOS 三个端放在同一个仓库里，共用书库格式、加密方案和 WebDAV 云备份。</description>
+    <category>项目</category>
+    <category>简读屋</category>
     </item>
 
     <item>
-      <title>PicMatch 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/picmatch-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/picmatch-guide</guid>
-      <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
-      <description>按功能分区说明每一项能力与操作方式：从安装、扫描、分组预览到确认清理，照着对应功能查看即可。</description>
-    <category>PicMatch</category>
+      <title>Goptic：看今日油价、调价窗口，也算清一箱油</title>
+      <link>https://tangyuan-wan.github.io/#/post/goptic-oil-prices</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/goptic-oil-prices</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>HarmonyOS 原生版与 Android 版合仓，油价走势、调价日历与油费计算放在一个应用里。</description>
+    <category>项目</category>
+    <category>Goptic</category>
+    </item>
+
+    <item>
+      <title>简读屋 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/jianyue-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/jianyue-guide</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>简读屋 Windows / Android / HarmonyOS 三端的导入、阅读排版、加密书库与 WebDAV 云同步完整用法。</description>
+    <category>简读屋</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>Goptic 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/goptic-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/goptic-guide</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>Goptic 今日油价、历史走势、调价日历、油费计算器与隐私权限说明。</description>
+    <category>Goptic</category>
     <category>使用说明</category>
     </item>
 
@@ -38,56 +58,6 @@
     </item>
 
     <item>
-      <title>用感知哈希找相似图片：一点实践笔记</title>
-      <link>https://tangyuan-wan.github.io/#/post/perceptual-hash-notes</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/perceptual-hash-notes</guid>
-      <pubDate>Mon, 21 Dec 2026 16:00:00 GMT</pubDate>
-      <description>完全相同的图片用文件哈希就够了，改过尺寸或压缩过的相似图，需要换个思路。</description>
-    <category>开发笔记</category>
-    <category>算法</category>
-    </item>
-
-    <item>
-      <title>HashVerify 发布：下载完先校验一下文件</title>
-      <link>https://tangyuan-wan.github.io/#/post/hashverify-release</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/hashverify-release</guid>
-      <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
-      <description>拖入文件即可计算 MD5、SHA-1、SHA-256，和发布页的校验值比对一下，下载是否完整心里有数。</description>
-    <category>版本发布</category>
-    <category>HashVerify</category>
-    </item>
-
-    <item>
-      <title>HashVerify 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/hashverify-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/hashverify-guide</guid>
-      <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
-      <description>按功能分区说明：如何计算 MD5 / SHA-1 / SHA-256，如何与发布页校验值比对，以及常见用途。</description>
-    <category>HashVerify</category>
-    <category>使用说明</category>
-    </item>
-
-    <item>
-      <title>格式转换助手 v1.0：批量拖进去，选好格式就行</title>
-      <link>https://tangyuan-wan.github.io/#/post/zhuanhuan-1-0</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/zhuanhuan-1-0</guid>
-      <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
-      <description>把一批文件拖进窗口，选择目标格式和输出目录，一次处理完，不用逐个打开软件。</description>
-    <category>版本发布</category>
-    <category>格式转换助手</category>
-    </item>
-
-    <item>
-      <title>格式转换助手安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</guid>
-      <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
-      <description>按功能分区说明：批量添加文件、选择目标格式、设置输出目录与查看转换结果。</description>
-    <category>格式转换助手</category>
-    <category>使用说明</category>
-    </item>
-
-    <item>
       <title>给桌面软件设计一套简单的自动更新约定</title>
       <link>https://tangyuan-wan.github.io/#/post/semver-and-auto-update</link>
       <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/semver-and-auto-update</guid>
@@ -95,6 +65,66 @@
       <description>版本号怎么比、更新包放哪、校验值怎么带，把这几件事约定清楚，自动更新就不再是难题。</description>
     <category>开发笔记</category>
     <category>API</category>
+    </item>
+
+    <item>
+      <title>橙橘哈希校验 V2.0：一次读盘，四算法并行</title>
+      <link>https://tangyuan-wan.github.io/#/post/hashverify-v2-release</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/hashverify-v2-release</guid>
+      <pubDate>Sun, 29 Nov 2026 16:00:00 GMT</pubDate>
+      <description>拖入文件即可算出 MD5 / SHA1 / SHA256 / SHA512，还能导出带防伪码的校验图做一致性比对。</description>
+    <category>版本发布</category>
+    <category>HashVerify</category>
+    </item>
+
+    <item>
+      <title>橙橘哈希校验 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/hashverify-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/hashverify-guide</guid>
+      <pubDate>Sun, 29 Nov 2026 16:00:00 GMT</pubDate>
+      <description>橙橘哈希校验的拖放校验、防伪校验图、图与文件比对以及命令行用法。</description>
+    <category>橙橘哈希校验</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>橙橘工具箱 v1.0.2.0791：安装包与环境补齐</title>
+      <link>https://tangyuan-wan.github.io/#/post/toolbox-version-release</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/toolbox-version-release</guid>
+      <pubDate>Sat, 28 Nov 2026 16:00:00 GMT</pubDate>
+      <description>纯 Slint 声明式 UI + 原生 C++ 后端，把环境检测、哈希、PDF、打包与常用工具收进一个桌面程序。</description>
+    <category>版本发布</category>
+    <category>橙橘工具箱</category>
+    </item>
+
+    <item>
+      <title>橙橘工具箱 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/gongjvxiang-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/gongjvxiang-guide</guid>
+      <pubDate>Sat, 28 Nov 2026 16:00:00 GMT</pubDate>
+      <description>橙橘工具箱与构建环境引导器的环境补齐、内置工具、打包分发与设置管理完整用法。</description>
+    <category>橙橘工具箱</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>M3U8 → MP4 转换器：GUI、Web 与命令行三种用法</title>
+      <link>https://tangyuan-wan.github.io/#/post/m3u8-to-mp4-converter</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/m3u8-to-mp4-converter</guid>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 GMT</pubDate>
+      <description>C++20 核心负责解析、下载、AES 解密与 FFmpeg 合并，Slint 界面与内置 Web 服务任选其一。</description>
+    <category>项目</category>
+    <category>M3U8 转 MP4</category>
+    </item>
+
+    <item>
+      <title>M3U8 转 MP4 转换器 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</guid>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 GMT</pubDate>
+      <description>M3U8 转 MP4 转换器的图形界面、Web 服务与命令行批处理三种用法。</description>
+    <category>M3U8 转 MP4 转换器</category>
+    <category>使用说明</category>
     </item>
   </channel>
 </rss>
