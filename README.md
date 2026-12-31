@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 博客 | `#/`、`#/archive`、`#/post/<slug>` | 开发随笔、版本发布日志、实践笔记 |
 | 下载 | `#/download`、`#/download/<id>` | 安装包、版本信息、SHA-256 校验值 |
-| 使用说明 | `#/guides`、`#/guide/<id>` | 分步操作、使用提示、常见问题 |
+| 使用说明 | `#/guides`、`#/guide/<id>` | 按功能分区的完整功能说明与用法、使用提示、按功能分组的常见问题；下载详情页也直接展示同一套功能分区 |
 | 更新 API | `#/api` | 接口文档与客户端接入说明 |
 | 关于 | `#/about` | 个人介绍与站点说明 |
 
@@ -150,7 +150,7 @@ GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如
 
 ### 3. `GUIDES` —— 使用说明
 
-通过 `toolId` 关联工具，包含 `title`、`intro`、`steps`、`tips`、`faq`。
+通过 `toolId` 关联工具，包含 `title`、`intro`、`sections`、`tips`、`faq`。`sections` 按功能分区，每项含 `name`（功能名）、`icon`、`desc`（功能说明）、`steps`（该功能的用法步骤）、`tips`；`faq` 可带 `group` 字段按功能归类。下载详情页与使用说明页共用这份数据，新增功能只需往 `sections` 里加一项。
 
 ### 4. `SITE` —— 站点身份
 
