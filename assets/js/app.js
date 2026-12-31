@@ -23,7 +23,8 @@
     box: '<path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     rss: '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-    api: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 12h10m-4-4 4 4-4 4"/>'
+    api: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 12h10m-4-4 4 4-4 4"/>',
+    fuel: '<path d="M4 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M3 22h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a2 2 0 0 0 4 0v-7l-3-3"/><path d="M7 8h5"/>'
   };
 
   function icon(name, size) {
@@ -171,6 +172,15 @@
     }];
   }
 
+  function sectionName(s) { return s.name || s.title || ""; }
+  function sectionDesc(s) { return s.desc || s.summary || ""; }
+
+  function collectFaq(guide, sections) {
+    const fromSections = (sections || []).reduce((arr, s) => arr.concat(s.faq || []), []);
+    if (fromSections.length) return fromSections;
+    return (guide && guide.faq) || [];
+  }
+
   function featureNav(sections, prefix) {
     if (!sections.length) return "";
     return (
@@ -178,7 +188,7 @@
       '<div class="feature-nav-links">' +
         sections.map((s, i) =>
           '<button type="button" class="feature-nav-btn" data-scroll="' + prefix + "-" + i + '">' +
-            icon(s.icon || "box", 14) + escapeHtml(s.name) + "</button>"
+            icon(s.icon || "box", 14) + escapeHtml(sectionName(s)) + "</button>"
         ).join("") +
       "</div></div>"
     );
@@ -189,7 +199,7 @@
       '<section class="feature-section" id="' + prefix + "-" + i + '">' +
         '<div class="feature-head">' +
           '<span class="feature-icon">' + icon(s.icon || "box", 20) + "</span>" +
-          '<div><h3>' + escapeHtml(s.name) + "</h3><p>" + escapeHtml(s.desc || "") + "</p></div>" +
+          '<div><h3>' + escapeHtml(sectionName(s)) + "</h3><p>" + escapeHtml(sectionDesc(s)) + "</p></div>" +
         "</div>" +
         ((s.steps && s.steps.length)
           ? '<ol class="guide-steps">' + s.steps.map((st, j) =>
@@ -433,7 +443,7 @@
       { group: "安装与启动", q: "下载的文件不完整怎么办？", a: "删除后重新下载；若页面有 SHA-256，可用 HashVerify 比对校验值。" },
       { group: "安装与启动", q: "软件怎么自动检查新版本？", a: "请求更新 API 并比较 versionCode，详见「更新 API」页面。" }
     ];
-    const faq = guide && guide.faq && guide.faq.length ? guide.faq : commonFaq;
+    const faq = collectFaq(guide, sections).length ? collectFaq(guide, sections) : commonFaq;
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "安装包下载", href: "#/download" }, { label: tool.name }]) +
@@ -471,9 +481,9 @@
               '<div class="pill pill-' + escapeHtml(tool ? tool.accent : "blue") + '" style="align-self:flex-start">' +
                 escapeHtml(tool ? tool.name : "工具") + "</div>" +
               "<h3>" + escapeHtml(g.title) + "</h3>" +
-              "<p>" + escapeHtml(g.intro) + "</p>" +
-              '<div class="guide-feature-tags">' + secs.map((s) => "<span>" + escapeHtml(s.name) + "</span>").join("") + "</div>" +
-              '<div class="guide-card-foot"><span>' + secs.length + " 个功能 · " + totalSteps + " 步 · 更新于 " + escapeHtml(g.updated) +
+              "<p>" + escapeHtml(g.intro || (tool && tool.tagline) || "") + "</p>" +
+              '<div class="guide-feature-tags">' + secs.map((s) => "<span>" + escapeHtml(sectionName(s)) + "</span>").join("") + "</div>" +
+              '<div class="guide-card-foot"><span>' + secs.length + " 个功能 · " + totalSteps + " 步 · 更新于 " + escapeHtml(g.updated || (tool && tool.updated) || "") +
                 "</span><span style=\"color:var(--accent);font-weight:700\">查看 →</span></div>" +
             "</a>"
           );
@@ -490,7 +500,7 @@
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "使用说明", href: "#/guides" }, { label: guide.title }]) +
-          "<h1>" + escapeHtml(guide.title) + "</h1><p>" + escapeHtml(guide.intro) + "</p></div>" +
+          "<h1>" + escapeHtml(guide.title) + "</h1><p>" + escapeHtml(guide.intro || (tool && tool.tagline) || "") + "</p></div>" +
         '<div class="detail-grid">' +
           '<div class="detail-main">' +
             featureNav(sections, "gd-feat") +
@@ -498,7 +508,7 @@
             featureSectionsBlock(sections, "gd-feat") +
             (guide.tips && guide.tips.length ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
               guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
-            faqBlock(guide.faq, "常见问题") +
+            faqBlock(collectFaq(guide, sections), "常见问题") +
           "</div>" +
           (tool ? sideDownloadCard(tool) : "") +
         "</div>" +
@@ -534,7 +544,7 @@
       ["schemaVersion", "整数", "接口格式版本，目前为 1"],
       ["updatedAt", "日期", "清单最近更新时间 YYYY-MM-DD"],
       ["tools", "数组", "所有可自动更新的工具列表"],
-      ["id", "字符串", "工具唯一标识，如 picmatch，用于匹配软件自身"],
+      ["id", "字符串", "工具唯一标识，如 hashverify，用于匹配软件自身"],
       ["version", "字符串", "语义化版本号，如 1.0.0，展示给用户"],
       ["versionCode", "整数", "程序比较用的版本号，越大越新，如 100"],
       ["publishedAt", "日期", "该版本发布日期"],
@@ -563,7 +573,7 @@
         '<div class="api-section">' +
           '<h2 class="faq-title" style="margin-top:0">接口地址</h2>' +
           endpoint("GET", "/api/update.json", "返回全部工具的最新版本清单，适合一次拉取后按 id 查找。", allApi) +
-          endpoint("GET", "/api/update/<id>.json", "返回单个工具的更新信息，例如 /api/update/picmatch.json。", baseUrl + "/api/update/picmatch.json") +
+          endpoint("GET", "/api/update/<id>.json", "返回单个工具的更新信息，例如 /api/update/hashverify.json。", baseUrl + "/api/update/hashverify.json") +
           '<p class="api-note">' + icon("info", 15) + " 静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。</p>" +
         "</div>" +
         '<div class="api-section">' +
@@ -589,7 +599,7 @@
           '<pre class="code-block api-code"><code>' + escapeHtml(
             "// C++（libcurl）：启动时检查是否有新版本\n" +
             "auto res = curl_easy_perform(curl); // GET https://tangyuan-wan.github.io/api/update.json\n" +
-            "// 解析 JSON，找到 id == \"picmatch\" 的条目\n" +
+            "// 解析 JSON，找到 id == \"hashverify\" 的条目\n" +
             "// if (remote.versionCode > localVersionCode) {\n" +
             "//     showUpdateDialog(remote.version, remote.releaseNotes, remote.downloadUrl);\n" +
             "// }"
