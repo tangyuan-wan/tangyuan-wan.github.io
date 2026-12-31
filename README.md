@@ -8,7 +8,7 @@
 
 | 模块 | 路由 | 说明 |
 | --- | --- | --- |
-| 日常 | `#/daily` | 同步自 QQ 空间（2066341210）里结尾带 `/p` 的说说，自动去掉 `/p` 展示 |
+| 日常 | `#/daily` | 同步自哔哩哔哩动态（UID 填在 `SITE.bilibiliUid`），所有公开动态自动同步，无需结尾标记 |
 | 博客 | `#/`、`#/archive`、`#/post/<slug>` | 旧文章仍可访问，主导航不再展示 |
 | 下载 | `#/download`、`#/download/<id>` | 安装包、版本信息、SHA-256 校验值 |
 | 使用说明 | `#/guides`、`#/guide/<id>` | 按功能分区的完整功能说明与用法、使用提示、按功能分组的常见问题；下载详情页也直接展示同一套功能分区 |
@@ -37,45 +37,45 @@
 │   ├── css/style.css       # 全部样式与配色变量
 │   └── js/
 │       ├── posts.js        # ★ 站点配置 + 文章 + 工具 + 使用说明（唯一需要常改的文件）
-│       ├── daily.js        # 日常数据（由 sync-qzone.js 自动生成，勿手改）
+│       ├── daily.js        # 日常数据（由 sync-bilibili.js 自动生成，勿手改）
 │       └── app.js          # 路由、Markdown 渲染与页面交互
 ├── scripts/
 │   ├── configure.js        # 一键替换站点身份并同步生成订阅与 API
 │   ├── generate-feeds.js   # 根据 posts.js 重新生成 feed / sitemap / robots / API
 │   ├── publish-package.js  # ★ 一键上传安装包、算 SHA-256、刷新版本与 API
-│   └── sync-qzone.js       # ★ 从 QQ 空间同步结尾带 /p 的说说 → assets/js/daily.js
-├── qzone-cookie.txt        # 本机 QQ 空间 Cookie（已忽略，不会提交）
+│   └── sync-bilibili.js    # ★ 从哔哩哔哩动态同步全部公开动态 → assets/js/daily.js
+├── bilibili-cookie.txt     # 本机 B 站 Cookie（选填，已忽略，不会提交）
 └── README.md
 ```
 
-## 日常同步（QQ 空间）
+## 日常同步（哔哩哔哩动态）
 
-「日常」来自 QQ 空间 **2066341210**：发说说时只要**结尾带 `/p`**，同步后就会出现在 `#/daily`，展示时自动去掉结尾的 `/p`，文字与配图一起保存。
+「日常」同步自 B 站账号的动态：UID 填在 `assets/js/posts.js` 的 `SITE.bilibiliUid`（就是空间地址 `https://space.bilibili.com/<UID>` 里的数字）。**所有公开动态**（图文、视频投稿、专栏、转发）都会同步到 `#/daily`，不再需要任何结尾标记，正文、配图、封面和原动态链接一起保存。
 
-QQ 空间没有公开 API，读取说说必须带登录态，所以需要你提供一次 Cookie（存在本机，不会上传到仓库）：
+B 站动态接口需要 WBI 签名，脚本会自动取签名密钥并生成匿名 `buvid` 指纹 Cookie，一般无需登录。如果遇到风控（-352）或想读取仅登录可见的内容，再补一份浏览器 Cookie：
 
-1. 浏览器登录 <https://user.qzone.qq.com/2066341210>（保证能看到自己的说说）。
-2. 按 F12 打开开发者工具 → **Network（网络）** → 刷新页面 → 点任意一条发往 `user.qzone.qq.com` 的请求。
-3. 在 **Request Headers（请求头）** 里找到 `cookie:` 一整行，复制它的值。
-4. 把内容粘贴进 `github-blog/qzone-cookie.txt`（单行，整段 Cookie）。
+1. 浏览器登录 <https://space.bilibili.com/>。
+2. F12 打开开发者工具 → **Network（网络）** → 刷新页面 → 点任意一条发往 `api.bilibili.com` 的请求。
+3. 在 **Request Headers** 里复制 `cookie:` 一整行的值。
+4. 新建 `github-blog/bilibili-cookie.txt`，粘贴进去（单行；已忽略，不会提交到仓库）。
 
 然后同步：
 
 ```bash
 cd github-blog
-node scripts/sync-qzone.js --dry-run    # 先预览命中的 /p 说说，不写文件
-node scripts/sync-qzone.js --upload     # 写入 assets/js/daily.js 并推送到线上
+node scripts/sync-bilibili.js --dry-run    # 先预览抓到的动态，不写文件
+node scripts/sync-bilibili.js --upload     # 写入 assets/js/daily.js 并推送到线上
 ```
 
-常用参数：`--qq 2066341210`（默认）、`--limit 200`（最多检查多少条最新说说）、`--cookie "..."`（临时传入）、`--verbose`（打印明细）。Cookie 过期后（接口提示未登录或返回 HTML）重新复制一次即可。
+常用参数：`--mid <UID>`（临时指定 UID，默认读 `SITE.bilibiliUid`）、`--limit 200`（最多检查多少条最新动态）、`--cookie "..."`（临时传入）、`--verbose`（打印分页与明细）。
 
 **自动定时同步**（Windows 任务计划，每 30 分钟一次）：
 
 ```bat
-schtasks /Create /SC MINUTE /MO 30 /TN "QQ空间日常同步" /TR "node C:\Users\Lenovo\WorkBuddy\2026-12-31-22-23-03\github-blog\scripts\sync-qzone.js --upload"
+schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Users\Lenovo\WorkBuddy\2026-12-31-22-23-03\github-blog\scripts\sync-bilibili.js --upload"
 ```
 
-删除任务：`schtasks /Delete /TN "QQ空间日常同步" /F`。也可以把 `node scripts/sync-qzone.js --upload` 交给其他定时工具（如 start 脚本、计划任务、CI）。
+删除任务：`schtasks /Delete /TN "B站动态日常同步" /F`。也可以把 `node scripts/sync-bilibili.js --upload` 交给其他定时工具（如 start 脚本、计划任务、CI）。
 
 ## 软件更新 API
 
