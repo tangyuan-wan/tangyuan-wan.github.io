@@ -5,7 +5,7 @@
     <link>https://tangyuan-wan.github.io/</link>
     <description>tangyuan-wan 的个人博客：记录桌面工具开发、版本发布与使用说明，并提供安装包下载和软件自动更新接口。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 15:16:09 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 15:22:45 GMT</lastBuildDate>
 
     <item>
       <title>PicMatch v1.0 发布：本地图片查重与相似图整理</title>
@@ -22,7 +22,7 @@
       <link>https://tangyuan-wan.github.io/#/guide/picmatch-guide</link>
       <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/picmatch-guide</guid>
       <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
-      <description>跟着下面的步骤，三分钟完成安装并找出第一组重复图片。</description>
+      <description>按功能分区说明每一项能力与操作方式：从安装、扫描、分组预览到确认清理，照着对应功能查看即可。</description>
     <category>PicMatch</category>
     <category>使用说明</category>
     </item>
@@ -62,7 +62,7 @@
       <link>https://tangyuan-wan.github.io/#/guide/hashverify-guide</link>
       <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/hashverify-guide</guid>
       <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
-      <description>下载文件后先校验哈希，确认文件完整无改动。</description>
+      <description>按功能分区说明：如何计算 MD5 / SHA-1 / SHA-256，如何与发布页校验值比对，以及常见用途。</description>
     <category>HashVerify</category>
     <category>使用说明</category>
     </item>
@@ -82,7 +82,7 @@
       <link>https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</link>
       <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</guid>
       <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
-      <description>批量转换常用文件格式，拖进去、选格式、开始转换。</description>
+      <description>按功能分区说明：批量添加文件、选择目标格式、设置输出目录与查看转换结果。</description>
     <category>格式转换助手</category>
     <category>使用说明</category>
     </item>
