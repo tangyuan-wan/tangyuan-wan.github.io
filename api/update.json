@@ -11,12 +11,13 @@
       "publishedAt": "2026-12-28",
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "PicMatch-win64.exe",
-      "size": "以实际文件为准",
+      "size": "待上传",
       "sha256": "",
-      "downloadUrl": "https://github.com/tangyuan-wan/PicMatch/releases/latest",
-      "releasePage": "https://github.com/tangyuan-wan/PicMatch/releases/latest",
+      "downloadUrl": "https://tangyuan-wan.github.io/downloads/PicMatch-win64.exe",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/picmatch",
       "releaseNotes": "首个正式版本：支持重复与相似图片分组预览、本地扫描、手动确认清理。",
-      "mandatory": false
+      "mandatory": false,
+      "fileReady": false
     },
     {
       "id": "hashverify",
@@ -26,12 +27,13 @@
       "publishedAt": "2026-12-20",
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "HashVerify-win64.exe",
-      "size": "以实际文件为准",
+      "size": "待上传",
       "sha256": "",
-      "downloadUrl": "https://github.com/tangyuan-wan/HashVerify/releases/latest",
-      "releasePage": "https://github.com/tangyuan-wan/HashVerify/releases/latest",
+      "downloadUrl": "https://tangyuan-wan.github.io/downloads/HashVerify-win64.exe",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
       "releaseNotes": "首个正式版本：支持拖拽计算 MD5 / SHA-1 / SHA-256 与一键复制。",
-      "mandatory": false
+      "mandatory": false,
+      "fileReady": false
     },
     {
       "id": "zhuanhuan",
@@ -41,12 +43,13 @@
       "publishedAt": "2026-12-12",
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "Zhuanhuan-win64.exe",
-      "size": "以实际文件为准",
+      "size": "待上传",
       "sha256": "",
-      "downloadUrl": "https://github.com/tangyuan-wan/zhuanhuan/releases/latest",
-      "releasePage": "https://github.com/tangyuan-wan/zhuanhuan/releases/latest",
+      "downloadUrl": "https://tangyuan-wan.github.io/downloads/Zhuanhuan-win64.exe",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/zhuanhuan",
       "releaseNotes": "首个正式版本：支持批量添加文件、指定输出目录与结果清单。",
-      "mandatory": false
+      "mandatory": false,
+      "fileReady": false
     }
   ]
 }
