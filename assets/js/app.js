@@ -159,14 +159,77 @@
     );
   }
 
+  function sectionsOf(guide) {
+    if (!guide) return [];
+    if (guide.sections && guide.sections.length) return guide.sections;
+    return [{
+      name: "操作步骤",
+      icon: "book",
+      desc: guide.intro || "",
+      steps: guide.steps || [],
+      tips: guide.tips || []
+    }];
+  }
+
+  function featureNav(sections, prefix) {
+    if (!sections.length) return "";
+    return (
+      '<div class="feature-nav"><span class="feature-nav-label">按功能查看</span>' +
+      '<div class="feature-nav-links">' +
+        sections.map((s, i) =>
+          '<button type="button" class="feature-nav-btn" data-scroll="' + prefix + "-" + i + '">' +
+            icon(s.icon || "box", 14) + escapeHtml(s.name) + "</button>"
+        ).join("") +
+      "</div></div>"
+    );
+  }
+
+  function featureSectionsBlock(sections, prefix) {
+    return sections.map((s, i) =>
+      '<section class="feature-section" id="' + prefix + "-" + i + '">' +
+        '<div class="feature-head">' +
+          '<span class="feature-icon">' + icon(s.icon || "box", 20) + "</span>" +
+          '<div><h3>' + escapeHtml(s.name) + "</h3><p>" + escapeHtml(s.desc || "") + "</p></div>" +
+        "</div>" +
+        ((s.steps && s.steps.length)
+          ? '<ol class="guide-steps">' + s.steps.map((st, j) =>
+              '<li class="guide-step"><span class="guide-step-num">' + (j + 1) + "</span><div>" +
+                "<h4>" + escapeHtml(st.title) + "</h4><p>" + escapeHtml(st.body) + "</p></div></li>"
+            ).join("") + "</ol>"
+          : "") +
+        ((s.tips && s.tips.length)
+          ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
+              s.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>"
+          : "") +
+      "</section>"
+    ).join("");
+  }
+
   function faqBlock(items, title) {
     if (!items || !items.length) return "";
+    const groups = [];
+    items.forEach((f) => {
+      const name = f.group || "";
+      let g = groups.find((x) => x.name === name);
+      if (!g) { g = { name, items: [] }; groups.push(g); }
+      g.items.push(f);
+    });
+    const grouped = groups.length > 1 || (groups.length === 1 && groups[0].name);
     const heading = title === undefined ? "常见问题" : title;
+    const body = grouped
+      ? groups.map((g) =>
+          '<div class="faq-group">' +
+            (g.name ? '<h3 class="faq-group-title">' + escapeHtml(g.name) + "</h3>" : "") +
+            '<div class="faq-list">' + g.items.map((f) =>
+              '<details class="faq-item"><summary>' + escapeHtml(f.q) + "</summary><p>" + escapeHtml(f.a) + "</p></details>"
+            ).join("") + "</div>" +
+          "</div>"
+        ).join("")
+      : '<div class="faq-list">' + items.map((f) =>
+          '<details class="faq-item"><summary>' + escapeHtml(f.q) + "</summary><p>" + escapeHtml(f.a) + "</p></details>"
+        ).join("") + "</div>";
     return (
-      (heading ? '<h2 class="faq-title">' + escapeHtml(heading) + "</h2>" : "") +
-      '<div class="faq-list">' + items.map((f) =>
-        '<details class="faq-item"><summary>' + escapeHtml(f.q) + "</summary><p>" + escapeHtml(f.a) + "</p></details>"
-      ).join("") + "</div>"
+      (heading ? '<h2 class="faq-title">' + escapeHtml(heading) + "</h2>" : "") + body
     );
   }
 
@@ -363,11 +426,14 @@
   function downloadDetailView(id) {
     const tool = findTool(id);
     if (!tool) return notFoundView();
+    const guide = guideForTool(tool.id);
+    const sections = sectionsOf(guide);
     const commonFaq = [
-      { q: "系统提示「Windows 已保护你的电脑」怎么办？", a: "点击「更多信息」→「仍要运行」。确认文件来自本仓库即可。" },
-      { q: "下载的文件不完整怎么办？", a: "删除后重新下载；若页面有 SHA-256，可用 HashVerify 比对校验值。" },
-      { q: "软件怎么自动检查新版本？", a: "请求更新 API 并比较 versionCode，详见「更新 API」页面。" }
+      { group: "安装与启动", q: "系统提示「Windows 已保护你的电脑」怎么办？", a: "点击「更多信息」→「仍要运行」。确认安装包来自本站即可。" },
+      { group: "安装与启动", q: "下载的文件不完整怎么办？", a: "删除后重新下载；若页面有 SHA-256，可用 HashVerify 比对校验值。" },
+      { group: "安装与启动", q: "软件怎么自动检查新版本？", a: "请求更新 API 并比较 versionCode，详见「更新 API」页面。" }
     ];
+    const faq = guide && guide.faq && guide.faq.length ? guide.faq : commonFaq;
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "安装包下载", href: "#/download" }, { label: tool.name }]) +
@@ -378,13 +444,12 @@
             '<p style="color:var(--muted);margin:0 0 20px">' + escapeHtml(tool.description) + "</p>" +
             '<div class="tool-highlights">' + (tool.highlights || []).map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
             (tool.releaseNotes ? '<div class="tips-box" style="margin-top:24px"><h3>v' + escapeHtml(tool.version) + " 更新内容</h3><p style=\"margin:0;color:var(--muted);font-size:13.5px\">" + escapeHtml(tool.releaseNotes) + "</p></div>" : "") +
-            '<h2 class="faq-title" style="margin-top:34px">安装步骤</h2>' +
-            '<ol class="guide-steps">' +
-              '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>下载安装包</h3><p>点击右侧「立即下载安装包」，保存' + escapeHtml(tool.fileName) + "。</p></div></li>" +
-              '<li class="guide-step"><span class="guide-step-num">2</span><div><h3>运行安装程序</h3><p>双击文件，按提示完成安装；若系统弹出安全提示，选择「仍要运行」。</p></div></li>' +
-              '<li class="guide-step"><span class="guide-step-num">3</span><div><h3>打开并开始使用</h3><p>从开始菜单或桌面快捷方式打开，参照使用说明操作。</p></div></li>' +
-            "</ol>" +
-            faqBlock(commonFaq, "下载常见问题") +
+            featureNav(sections, "dl-feat") +
+            '<h2 class="faq-title" style="margin-top:30px">功能与用法（按功能区分）</h2>' +
+            featureSectionsBlock(sections, "dl-feat") +
+            ((guide && guide.tips && guide.tips.length) ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
+              guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
+            faqBlock(faq, "常见问题") +
           "</div>" +
           sideDownloadCard(tool) +
         "</div>" +
@@ -396,16 +461,19 @@
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "使用说明" }]) +
-          "<h1>使用说明</h1><p>每个工具的安装与操作步骤，按顺序照着做即可。</p></div>" +
+          "<h1>使用说明</h1><p>按功能分区整理每个工具的完整功能与用法，点进对应功能直接查看怎么操作。</p></div>" +
         '<div class="guide-grid">' + GUIDES.map((g) => {
           const tool = findTool(g.toolId);
+          const secs = sectionsOf(g);
+          const totalSteps = secs.reduce((n, s) => n + ((s.steps && s.steps.length) || 0), 0);
           return (
             '<a class="guide-card" href="#/guide/' + encodeURIComponent(g.id) + '">' +
               '<div class="pill pill-' + escapeHtml(tool ? tool.accent : "blue") + '" style="align-self:flex-start">' +
                 escapeHtml(tool ? tool.name : "工具") + "</div>" +
               "<h3>" + escapeHtml(g.title) + "</h3>" +
               "<p>" + escapeHtml(g.intro) + "</p>" +
-              '<div class="guide-card-foot"><span>共 ' + g.steps.length + " 步 · 更新于 " + escapeHtml(g.updated) +
+              '<div class="guide-feature-tags">' + secs.map((s) => "<span>" + escapeHtml(s.name) + "</span>").join("") + "</div>" +
+              '<div class="guide-card-foot"><span>' + secs.length + " 个功能 · " + totalSteps + " 步 · 更新于 " + escapeHtml(g.updated) +
                 "</span><span style=\"color:var(--accent);font-weight:700\">查看 →</span></div>" +
             "</a>"
           );
@@ -418,17 +486,16 @@
     const guide = findGuide(id);
     if (!guide) return notFoundView();
     const tool = findTool(guide.toolId);
+    const sections = sectionsOf(guide);
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "使用说明", href: "#/guides" }, { label: guide.title }]) +
           "<h1>" + escapeHtml(guide.title) + "</h1><p>" + escapeHtml(guide.intro) + "</p></div>" +
         '<div class="detail-grid">' +
           '<div class="detail-main">' +
-            '<h2 class="faq-title" style="margin-top:0">操作步骤</h2>' +
-            '<ol class="guide-steps">' + guide.steps.map((s, i) =>
-              '<li class="guide-step"><span class="guide-step-num">' + (i + 1) + "</span><div>" +
-                "<h3>" + escapeHtml(s.title) + "</h3><p>" + escapeHtml(s.body) + "</p></div></li>"
-            ).join("") + "</ol>" +
+            featureNav(sections, "gd-feat") +
+            '<h2 class="faq-title" style="margin-top:26px">功能与用法</h2>' +
+            featureSectionsBlock(sections, "gd-feat") +
             (guide.tips && guide.tips.length ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
               guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
             faqBlock(guide.faq, "常见问题") +
@@ -659,6 +726,12 @@
   }
 
   app.addEventListener("click", (e) => {
+    const scrollBtn = e.target.closest("[data-scroll]");
+    if (scrollBtn) {
+      const target = document.getElementById(scrollBtn.getAttribute("data-scroll"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const copyBtn = e.target.closest("[data-copy-hash]");
     if (copyBtn) {
       const tool = findTool(copyBtn.getAttribute("data-copy-hash"));
