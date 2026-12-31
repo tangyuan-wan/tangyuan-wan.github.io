@@ -4,11 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 · 页面不存在</title>
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M20 22h24M32 22v24m0 0-9-9m9 9 9-9' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0d6e63">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d6e63'/%3E%3Cpath d='M20 22h24M32 22v24m0 0-9-9m9 9 9-9' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
-    .notfound { text-align: center; padding: 100px 0 120px; }
+    .notfound {
+      text-align: center; padding: 80px 40px 90px; max-width: 660px; margin: 80px auto;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, .82); border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(14, 56, 52, .12);
+    }
     .notfound-code { font-size: 76px; font-weight: 850; color: var(--accent); line-height: 1; letter-spacing: -0.05em; }
     .notfound h1 { margin: 18px 0 8px; font-size: 26px; font-weight: 800; }
     .notfound p { margin: 0 0 28px; color: var(--muted); }
