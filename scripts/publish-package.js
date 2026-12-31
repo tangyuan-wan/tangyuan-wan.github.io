@@ -2,10 +2,10 @@
 /* 一键发布安装包到本站 downloads/ 目录，并同步版本信息、SHA-256 与更新 API。
    不依赖任何其他代码仓库。
    用法：
-     node scripts/publish-package.js --file "D:\build\PicMatch-1.0.1-win64.exe" --id picmatch --version 1.0.1 --upload
+     node scripts/publish-package.js --file "D:\build\hash_verify_compare.exe" --id hashverify --version 2.0.1 --upload
    参数：
      --file <路径>        必填，本地安装包路径
-     --id <工具id>        必填，对应 TOOLS 中的 id（如 picmatch）
+     --id <工具id>        必填，对应 TOOLS 中的 id（如 hashverify）
      --version <版本号>    选填，默认保持原版本
      --version-code <整数> 选填，默认由版本号推算
      --notes <说明>       选填，覆盖 releaseNotes
