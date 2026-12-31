@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "gongjvxiang",
+  "name": "橙橘工具箱",
+  "version": "1.0.2.0791",
+  "versionCode": 1020791,
+  "publishedAt": "2026-11-29",
+  "platform": "Windows 10 / 11 · 64 位",
+  "fileName": "_1.0.2.0791_setup.exe",
+  "size": "758.4 MB",
+  "sha256": "",
+  "downloadUrl": "https://tangyuan-wan.github.io/downloads/_1.0.2.0791_setup.exe",
+  "releasePage": "https://tangyuan-wan.github.io/#/download/gongjvxiang",
+  "releaseNotes": "v1.0.2.0791 安装包约 758 MB，超过 GitHub Pages 单文件 100 MB 上限，暂未托管到本站 downloads/。",
+  "mandatory": false,
+  "fileReady": false
+}
