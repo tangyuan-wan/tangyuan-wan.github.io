@@ -7,16 +7,16 @@ window.SITE = {
   /* ★ 站点身份：改 githubUsername / author / email 即可，其余自动派生 */
   title: "代码与日常",
   subtitle: "日常同步 · 工具下载 · 版本发布",
-  description: "tangyuan-wan 的个人博客：同步 QQ 空间的日常，集中提供工具安装包、使用说明与软件自动更新接口。",
+  description: "tangyuan-wan 的个人博客：同步哔哩哔哩动态的日常，集中提供工具安装包、使用说明与软件自动更新接口。",
   author: "tangyuan-wan",
   githubUsername: "tangyuan-wan",      // GitHub 用户名，决定主页、仓库与站点地址
   customDomain: "",                    // 绑定自定义域名时填写，如 "blog.example.com"
   email: "",                           // 选填
   since: 2026,
-  qq: "2066341210",                    // QQ 号：日常从该账号的 QQ 空间同步（结尾带 /p 的说说）
+  bilibiliUid: "",                     // ★ B 站 UID（空间地址 space.bilibili.com/<UID> 里的数字）：日常从该账号的哔哩哔哩动态同步
   notice: "所有安装包均由本站直接托管，无广告、无捆绑；fileReady 为 true 的条目可直接下载。",
-  about: "你好，我是 tangyuan-wan。这个站点主要记录日常，不发代码教程。\n\n「日常」里的内容同步自我的 QQ 空间（2066341210）：只要我在发说说时结尾带上 /p，它就会自动出现在这里。\n\n另外，这里也放着自己写的几个工具：简读屋（本地多格式阅读器）、橙橘工具箱（Slint + C++ 桌面工具集）、Goptic（油价与调价信息）、橙橘哈希校验与 M3U8 转 MP4 转换器，提供安装包、使用说明和可供软件自动拉取版本的更新接口。\n\n站点由纯 HTML / CSS / JavaScript 构建，托管在 GitHub Pages，没有构建步骤，也没有跟踪脚本。",
-  skills: ["日常", "QQ 空间同步", "C++20", "Slint", "Windows 桌面", "Android", "HarmonyOS", "GitHub Pages"]
+  about: "你好，我是 tangyuan-wan。这个站点主要记录日常，不发代码教程。\n\n「日常」里的内容同步自我的哔哩哔哩动态，我发布的新动态会自动出现在这里。\n\n另外，这里也放着自己写的几个工具：简读屋（本地多格式阅读器）、橙橘工具箱（Slint + C++ 桌面工具集）、Goptic（油价与调价信息）、橙橘哈希校验与 M3U8 转 MP4 转换器，提供安装包、使用说明和可供软件自动拉取版本的更新接口。\n\n站点由纯 HTML / CSS / JavaScript 构建，托管在 GitHub Pages，没有构建步骤，也没有跟踪脚本。",
+  skills: ["日常", "哔哩哔哩动态同步", "C++20", "Slint", "Windows 桌面", "Android", "HarmonyOS", "GitHub Pages"]
 };
 
 /* 自动派生，无需手动修改；订阅文件、页面与 API 共用同一份配置 */
