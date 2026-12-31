@@ -293,8 +293,8 @@ async function main() {
         throw e;
       }
       if (page.items && page.items.length) break;
-      // 匿名请求被限流时接口会返回 code=0 的空列表，换指纹并稍等后重试
-      if (!baseCookie && scanned === 0 && attempt < 3) {
+      // 匿名请求被限流时接口会返回 code=0 的空列表（多页抓取时后续页常见），换指纹并稍等后重试
+      if (!baseCookie && attempt < 3) {
         await sleep(3000 + attempt * 4000);
         cookie = fetchBuvidCookie();
         mixinKey = fetchWbiKeys(cookie);
