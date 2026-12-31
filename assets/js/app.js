@@ -2,6 +2,7 @@
   "use strict";
 
   const SITE = window.SITE;
+  const POSTS = (window.POSTS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   const TOOLS = window.TOOLS || [];
   const GUIDES = window.GUIDES || [];
   const app = document.getElementById("app");
@@ -21,7 +22,8 @@
     file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
     box: '<path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     rss: '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    api: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 12h10m-4-4 4 4-4 4"/>'
   };
 
   function icon(name, size) {
@@ -29,11 +31,6 @@
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s +
       '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (ICONS[name] || ICONS.box) + "</svg>";
-  }
-
-  function githubIcon(size) {
-    return '<svg viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) +
-      '" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .3.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
   }
 
   function escapeHtml(str) {
@@ -49,11 +46,93 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
   }
 
+  function findPost(slug) { return POSTS.find((p) => p.slug === slug); }
   function findTool(id) { return TOOLS.find((t) => t.id === id); }
   function findGuide(id) { return GUIDES.find((g) => g.id === id); }
   function guideForTool(toolId) { return GUIDES.find((g) => g.toolId === toolId); }
+  function readMinutes(post) {
+    return Math.max(1, Math.round(String(post.content || "").replace(/\s/g, "").length / 350));
+  }
+
+  /* ---------- 轻量 Markdown 渲染 ---------- */
+
+  function inlineMd(text) {
+    let s = escapeHtml(text);
+    s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return s;
+  }
+
+  function renderMarkdown(src) {
+    const lines = String(src || "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^```/.test(line)) {
+        const code = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++;
+        out.push('<pre class="code-block"><code>' + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+      if (/^##\s+/.test(line)) { out.push("<h2>" + inlineMd(line.replace(/^##\s+/, "")) + "</h2>"); i++; continue; }
+      if (/^###\s+/.test(line)) { out.push("<h3>" + inlineMd(line.replace(/^###\s+/, "")) + "</h3>"); i++; continue; }
+      if (/^>\s?/.test(line)) {
+        const q = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
+        out.push("<blockquote><p>" + inlineMd(q.join(" ")) + "</p></blockquote>");
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        const list = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
+          list.push("<li>" + inlineMd(lines[i].replace(/^[-*]\s+/, "")) + "</li>");
+          i++;
+        }
+        out.push("<ul>" + list.join("") + "</ul>");
+        continue;
+      }
+      if (/^\d+\.\s+/.test(line)) {
+        const list = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
+          list.push("<li>" + inlineMd(lines[i].replace(/^\d+\.\s+/, "")) + "</li>");
+          i++;
+        }
+        out.push("<ol>" + list.join("") + "</ol>");
+        continue;
+      }
+      if (!line.trim()) { i++; continue; }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(##|###|>|[-*]\s|\d+\.\s|```)/.test(lines[i])) {
+        para.push(lines[i]);
+        i++;
+      }
+      out.push("<p>" + inlineMd(para.join(" ")) + "</p>");
+    }
+    return out.join("\n");
+  }
 
   /* ---------- 组件 ---------- */
+
+  function postCard(post) {
+    const tags = (post.tags || []).slice(0, 2).map((t) =>
+      '<span class="pill pill-blue">' + escapeHtml(t) + "</span>").join("");
+    return (
+      '<article class="post-card">' +
+        '<div class="post-meta">' + tags +
+          '<time datetime="' + escapeHtml(post.date) + '">' + escapeHtml(post.date) + "</time>" +
+          "<span>约 " + readMinutes(post) + " 分钟</span>" +
+        "</div>" +
+        '<h3><a href="#/post/' + encodeURIComponent(post.slug) + '">' + escapeHtml(post.title) + "</a></h3>" +
+        '<p class="post-excerpt">' + escapeHtml(post.excerpt) + "</p>" +
+        '<a class="post-foot" href="#/post/' + encodeURIComponent(post.slug) + '">阅读全文 ' + icon("arrow", 15) + "</a>" +
+      "</article>"
+    );
+  }
 
   function toolCard(tool) {
     const guide = guideForTool(tool.id);
@@ -64,7 +143,7 @@
           '<div class="tool-icon">' + icon(tool.icon, 26) + "</div>" +
           '<div><h3 class="tool-name">' + escapeHtml(tool.name) + "</h3>" +
             '<p class="tool-tagline">' + escapeHtml(tool.tagline) + "</p></div>" +
-          '<span class="pill pill-' + escapeHtml(tool.accent || "blue") + ' tool-version">' + escapeHtml(tool.version) + "</span>" +
+          '<span class="pill pill-' + escapeHtml(tool.accent || "blue") + ' tool-version">v' + escapeHtml(tool.version) + "</span>" +
         "</div>" +
         '<p class="tool-desc">' + escapeHtml(tool.description) + "</p>" +
         '<div class="tool-highlights">' + highlight.map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
@@ -91,7 +170,7 @@
     );
   }
 
-  function sideDownloadCard(tool, compact) {
+  function sideDownloadCard(tool) {
     const guide = guideForTool(tool.id);
     const hashRow = tool.sha256
       ? '<div class="hash-box">SHA-256：' + escapeHtml(tool.sha256) + "</div>"
@@ -100,13 +179,14 @@
       '<aside class="side-card">' +
         '<div class="safe-head" style="margin-bottom:16px">' +
           '<div class="safe-icon">' + icon(tool.icon, 22) + "</div>" +
-          "<div><h2>" + escapeHtml(tool.name) + "</h2><p>" + escapeHtml(tool.version) + " · 安装包下载</p></div>" +
+          "<div><h2>" + escapeHtml(tool.name) + "</h2><p>v" + escapeHtml(tool.version) + " · 安装包下载</p></div>" +
         "</div>" +
         '<dl class="info-list">' +
           '<div class="info-row"><dt>文件名</dt><dd>' + escapeHtml(tool.fileName) + "</dd></div>" +
           '<div class="info-row"><dt>适用系统</dt><dd>' + escapeHtml(tool.platform) + "</dd></div>" +
           '<div class="info-row"><dt>文件大小</dt><dd>' + escapeHtml(tool.size) + "</dd></div>" +
           '<div class="info-row"><dt>更新时间</dt><dd>' + escapeHtml(tool.updated) + "</dd></div>" +
+          '<div class="info-row"><dt>版本编号</dt><dd>' + escapeHtml(tool.versionCode) + "</dd></div>" +
         "</dl>" +
         hashRow +
         '<a class="btn btn-primary btn-block" href="' + escapeHtml(tool.downloadUrl) + '" target="_blank" rel="noopener noreferrer">' +
@@ -128,63 +208,127 @@
   /* ---------- 视图 ---------- */
 
   function homeView() {
-    const latest = TOOLS.slice().sort((a, b) => b.updated.localeCompare(a.updated))[0];
-    const commonFaq = [
-      { q: "下载后打不开，Windows 提示安全警告怎么办？", a: "点击「更多信息」→「仍要运行」。独立开发者发布的未签名程序常会出现此提示，确认来源为本仓库即可。" },
-      { q: "安装包需要联网或配置环境吗？", a: "不需要。下载后直接安装或解压运行，所有工具都在本地完成处理，不上传你的文件。" },
-      { q: "怎么确认下载的文件没有被改动？", a: "若页面提供了 SHA-256 校验值，可用 HashVerify 计算后比对；不一致请重新下载。" }
-    ];
-
+    const latest = POSTS[0];
+    const latestTool = TOOLS.slice().sort((a, b) => b.updated.localeCompare(a.updated))[0];
     return (
       '<section class="hero"><div class="wrap hero-grid">' +
         '<div class="hero-copy">' +
-          '<span class="eyebrow"><span class="eyebrow-dot"></span>Windows 桌面工具 · 免费下载</span>' +
-          '<h1>下载安装包，<br><span class="accent">照着说明直接用</span></h1>' +
-          '<p class="hero-lead">这里集中提供各工具的稳定版安装包与配套使用步骤。选好工具、下载、按步骤操作，不需要配置开发环境。</p>' +
+          '<span class="eyebrow"><span class="eyebrow-dot"></span>个人博客 · 开发随笔与版本发布</span>' +
+          '<h1>写代码，也把工具<br><span class="accent">交到你手上</span></h1>' +
+          '<p class="hero-lead">这里记录桌面工具的开发过程、版本日志与使用心得。安装包、图文说明，以及供软件自动拉取版本的更新接口，都收在同一个站点里。</p>' +
           '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/download">' + icon("download", 18) + "浏览全部安装包</a>" +
-            '<a class="btn btn-secondary" href="#/guides">' + icon("book", 18) + "查看使用说明</a>" +
+            '<a class="btn btn-primary" href="#/archive">' + icon("book", 18) + "阅读全部文章</a>" +
+            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载安装包</a>" +
           "</div>" +
           '<div class="hero-stats">' +
+            '<div class="hero-stat"><strong>' + POSTS.length + "</strong><span>博客文章</span></div>" +
             '<div class="hero-stat"><strong>' + TOOLS.length + "</strong><span>可用工具</span></div>" +
-            '<div class="hero-stat"><strong>' + GUIDES.length + "</strong><span>使用说明</span></div>" +
-            '<div class="hero-stat"><strong>' + (latest ? latest.updated : "—") + "</strong><span>最近更新</span></div>" +
+            '<div class="hero-stat"><strong>' + (latestTool ? latestTool.updated : "—") + "</strong><span>最近发布</span></div>" +
           "</div>" +
         "</div>" +
         '<div class="safe-card">' +
           '<div class="safe-head">' +
-            '<div class="safe-icon">' + icon("shield", 22) + "</div>" +
-            "<div><h2>放心下载</h2><p>简单、干净、无附加安装</p></div>" +
+            '<div class="safe-icon">' + icon("api", 22) + "</div>" +
+            "<div><h2>站点里有什么</h2><p>一个地址，三种用途</p></div>" +
           "</div>" +
           '<ul class="safe-list">' +
-            '<li><span class="safe-check">' + icon("check", 13) + "</span><span>安装包直接来自作者 GitHub 仓库</span></li>" +
-            '<li><span class="safe-check">' + icon("check", 13) + "</span><span>无广告、无捆绑、无后台常驻</span></li>" +
-            '<li><span class="safe-check">' + icon("check", 13) + "</span><span>本地运行，文件不上传云端</span></li>" +
-            '<li><span class="safe-check">' + icon("check", 13) + "</span><span>每个工具都配有图文使用步骤</span></li>" +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>博客</strong>：开发笔记、版本发布与想法</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>下载</strong>：稳定版安装包与图文使用说明</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件可直接拉取最新版本</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span>所有安装包均来自作者仓库，无广告无捆绑</span></li>' +
           "</ul>" +
           '<div class="safe-foot">' + icon("info", 14) + "<span>" + escapeHtml(SITE.notice) + "</span></div>" +
         "</div>" +
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        '<div class="section-head"><div><h2>全部工具</h2><p>选择需要的工具，下载安装包或查看使用方法</p></div>' +
-          '<a class="section-link" href="#/download">查看下载列表 →</a></div>' +
-        '<div class="tool-grid">' + TOOLS.map(toolCard).join("") + "</div>" +
+        '<div class="section-head"><div><h2>最新文章</h2><p>发布日志、开发笔记与一些实践记录</p></div>' +
+          '<a class="section-link" href="#/archive">全部文章 →</a></div>' +
+        '<div class="post-grid">' + POSTS.slice(0, 4).map(postCard).join("") + "</div>" +
       "</div></section>" +
 
       '<section class="section section-alt"><div class="wrap">' +
-        '<div class="section-head"><div><h2>三步开始使用</h2><p>第一次下载也不会迷路</p></div></div>' +
-        '<div class="steps-grid">' +
-          '<div class="step-card"><div class="step-num">1</div><h3>下载安装包</h3><p>进入对应工具的下载页，点击「立即下载」获取 Windows 安装包。</p></div>' +
-          '<div class="step-card"><div class="step-num">2</div><h3>安装或解压运行</h3><p>双击按提示安装；若下载的是压缩包，先解压再双击 exe 文件启动。</p></div>' +
-          '<div class="step-card"><div class="step-num">3</div><h3>按说明操作</h3><p>打开「使用说明」照着步骤操作，遇到问题可先看常见问题。</p></div>' +
-        "</div>" +
+        '<div class="section-head"><div><h2>安装包下载</h2><p>博客里的工具都在这里交付，附带使用说明与校验信息</p></div>' +
+          '<a class="section-link" href="#/download">查看下载模块 →</a></div>' +
+        '<div class="tool-grid">' + TOOLS.map(toolCard).join("") + "</div>" +
       "</div></section>" +
 
-      '<section class="section"><div class="wrap" style="max-width:800px">' +
-        '<div class="section-head"><div><h2>常见问题</h2><p>下载与使用前值得先了解</p></div></div>' +
-        faqBlock(commonFaq, "") +
-      "</div></section>"
+      (latest ? '<section class="section"><div class="wrap">' +
+        '<a class="api-banner" href="#/api">' +
+          '<div class="api-banner-icon">' + icon("api", 24) + "</div>" +
+          '<div><h3>软件开发者的更新接口</h3><p>启动时请求 <code>/api/update.json</code> 即可获取各工具的最新版本号、下载链接与 SHA-256 校验值。</p></div>' +
+          '<span class="api-banner-link">查看接口文档 →</span>' +
+        "</a>" +
+      "</div></section>" : "")
+    );
+  }
+
+  function archiveView() {
+    const years = {};
+    POSTS.forEach((p) => {
+      const y = (p.date || "").slice(0, 4) || "其他";
+      (years[y] = years[y] || []).push(p);
+    });
+    const groups = Object.keys(years).sort((a, b) => b.localeCompare(a)).map((y) =>
+      '<div class="archive-year"><h2>' + escapeHtml(y) + "</h2>" +
+        '<div class="archive-list">' + years[y].map((p) =>
+          '<a class="archive-row" href="#/post/' + encodeURIComponent(p.slug) + '">' +
+            '<time>' + escapeHtml(p.date) + "</time>" +
+            '<span class="archive-title">' + escapeHtml(p.title) + "</span>" +
+            '<span class="archive-tag">' + escapeHtml((p.tags || []).join(" · ")) + "</span>" +
+          "</a>"
+        ).join("") + "</div></div>"
+    ).join("");
+    return (
+      '<div class="wrap">' +
+        '<div class="page-head">' + breadcrumb([{ label: "文章" }]) +
+          "<h1>全部文章</h1><p>共 " + POSTS.length + " 篇，按发布时间排列。</p></div>" +
+        '<section class="archive-wrap">' + groups + "</section>" +
+        '<div class="section-head" style="margin-top:20px"><div><h2>其他模块</h2><p>文章之外，这里还提供安装包与使用说明</p></div></div>' +
+        '<div class="hero-actions">' +
+          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "安装包下载</a>" +
+          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "使用说明</a>" +
+          '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "更新 API</a>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function postView(slug) {
+    const post = findPost(slug);
+    if (!post) return notFoundView();
+    const idx = POSTS.findIndex((p) => p.slug === slug);
+    const prev = idx > 0 ? POSTS[idx - 1] : null;
+    const next = idx >= 0 && idx < POSTS.length - 1 ? POSTS[idx + 1] : null;
+    const tool = post.toolId ? findTool(post.toolId) : null;
+    const tags = (post.tags || []).map((t) => '<span class="pill pill-blue">' + escapeHtml(t) + "</span>").join("");
+    return (
+      '<div class="wrap">' +
+        '<div class="page-head">' + breadcrumb([{ label: "文章", href: "#/archive" }, { label: post.title }]) +
+          "<h1>" + escapeHtml(post.title) + "</h1>" +
+          '<div class="post-meta" style="margin-top:12px">' + tags +
+            '<time datetime="' + escapeHtml(post.date) + '">' + escapeHtml(post.date) + "</time>" +
+            "<span>约 " + readMinutes(post) + " 分钟</span>" +
+          "</div>" +
+          '<p style="margin-top:12px">' + escapeHtml(post.excerpt) + "</p>" +
+        "</div>" +
+        '<div class="detail-grid">' +
+          '<div class="detail-main">' +
+            '<article class="article-body">' + renderMarkdown(post.content) + "</article>" +
+            '<nav class="post-nav">' +
+              (prev ? '<a href="#/post/' + encodeURIComponent(prev.slug) + '"><span>← 上一篇</span><strong>' + escapeHtml(prev.title) + "</strong></a>" : "<span></span>") +
+              (next ? '<a href="#/post/' + encodeURIComponent(next.slug) + '" style="text-align:right"><span>下一篇 →</span><strong>' + escapeHtml(next.title) + "</strong></a>" : "<span></span>") +
+            "</nav>" +
+          "</div>" +
+          (tool ? sideDownloadCard(tool) :
+            '<aside class="side-card"><div class="safe-head" style="margin-bottom:12px">' +
+              '<div class="safe-icon">' + icon("api", 22) + "</div><div><h2>自动更新接口</h2><p>给软件读取的版本清单</p></div></div>" +
+              '<p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">本站提供 JSON 接口，软件启动时可直接拉取最新版本信息与下载地址。</p>' +
+              '<a class="btn btn-primary btn-block" href="#/api">查看接口文档</a>' +
+              '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="api/update.json" target="_blank" rel="noopener noreferrer">打开 update.json ↗</a>' +
+            "</aside>") +
+        "</div>" +
+      "</div>"
     );
   }
 
@@ -192,17 +336,21 @@
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "安装包下载" }]) +
-          "<h1>安装包下载</h1><p>点击工具进入下载页，可查看文件名、适配系统与校验信息。</p></div>" +
+          "<h1>安装包下载</h1><p>下载模块集中提供各工具的稳定版安装包、版本与校验信息；软件也可通过更新 API 自动拉取。</p></div>" +
         '<div class="download-list">' + TOOLS.map((t) =>
           '<div class="download-row">' +
             '<div class="download-name"><div class="tool-icon" style="flex-basis:44px;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center">' +
               icon(t.icon, 22) + "</div><div>" +
-              '<div style="font-weight:750;font-size:16px">' + escapeHtml(t.name) + ' <span class="pill pill-' + escapeHtml(t.accent) + '">' + escapeHtml(t.version) + "</span></div>" +
+              '<div style="font-weight:750;font-size:16px">' + escapeHtml(t.name) + ' <span class="pill pill-' + escapeHtml(t.accent) + '">v' + escapeHtml(t.version) + "</span></div>" +
               '<div class="download-file">' + escapeHtml(t.fileName) + " · " + escapeHtml(t.platform) + "</div></div></div>" +
             '<span class="download-date">更新于 ' + escapeHtml(t.updated) + "</span>" +
             '<a class="btn btn-primary btn-sm" href="#/download/' + encodeURIComponent(t.id) + '">' + icon("download", 16) + "下载页</a>" +
           "</div>"
         ).join("") + "</div>" +
+        '<div class="hero-actions" style="padding-bottom:64px">' +
+          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "查看使用说明</a>" +
+          '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "软件更新 API</a>" +
+        "</div>" +
       "</div>"
     );
   }
@@ -212,7 +360,8 @@
     if (!tool) return notFoundView();
     const commonFaq = [
       { q: "系统提示「Windows 已保护你的电脑」怎么办？", a: "点击「更多信息」→「仍要运行」。确认文件来自本仓库即可。" },
-      { q: "下载的文件不完整怎么办？", a: "删除后重新下载；若页面有 SHA-256，可用 HashVerify 比对校验值。" }
+      { q: "下载的文件不完整怎么办？", a: "删除后重新下载；若页面有 SHA-256，可用 HashVerify 比对校验值。" },
+      { q: "软件怎么自动检查新版本？", a: "请求更新 API 并比较 versionCode，详见「更新 API」页面。" }
     ];
     return (
       '<div class="wrap">' +
@@ -223,6 +372,7 @@
             '<h2 class="faq-title" style="margin-top:0">关于这个工具</h2>' +
             '<p style="color:var(--muted);margin:0 0 20px">' + escapeHtml(tool.description) + "</p>" +
             '<div class="tool-highlights">' + (tool.highlights || []).map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
+            (tool.releaseNotes ? '<div class="tips-box" style="margin-top:24px"><h3>v' + escapeHtml(tool.version) + " 更新内容</h3><p style=\"margin:0;color:var(--muted);font-size:13.5px\">" + escapeHtml(tool.releaseNotes) + "</p></div>" : "") +
             '<h2 class="faq-title" style="margin-top:34px">安装步骤</h2>' +
             '<ol class="guide-steps">' +
               '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>下载安装包</h3><p>点击右侧「立即下载安装包」，保存' + escapeHtml(tool.fileName) + "。</p></div></li>" +
@@ -278,7 +428,99 @@
               guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
             faqBlock(guide.faq, "常见问题") +
           "</div>" +
-          (tool ? sideDownloadCard(tool, true) : "") +
+          (tool ? sideDownloadCard(tool) : "") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function apiView() {
+    const baseUrl = SITE.siteUrl.replace(/\/+$/, "");
+    const allApi = baseUrl + "/api/update.json";
+    const sample = TOOLS[0];
+    const example = JSON.stringify({
+      schemaVersion: 1,
+      updatedAt: sample ? sample.updated : "2026-12-28",
+      tools: TOOLS.map((t) => ({
+        id: t.id,
+        name: t.name,
+        version: t.version,
+        versionCode: t.versionCode,
+        publishedAt: t.updated,
+        platform: t.platform,
+        fileName: t.fileName,
+        size: t.size,
+        sha256: t.sha256 || "",
+        downloadUrl: t.downloadUrl,
+        releasePage: t.releasePage || t.downloadUrl,
+        releaseNotes: t.releaseNotes || "",
+        mandatory: !!t.mandatory
+      }))
+    }, null, 2);
+    const fields = [
+      ["schemaVersion", "整数", "接口格式版本，目前为 1"],
+      ["updatedAt", "日期", "清单最近更新时间 YYYY-MM-DD"],
+      ["tools", "数组", "所有可自动更新的工具列表"],
+      ["id", "字符串", "工具唯一标识，如 picmatch，用于匹配软件自身"],
+      ["version", "字符串", "语义化版本号，如 1.0.0，展示给用户"],
+      ["versionCode", "整数", "程序比较用的版本号，越大越新，如 100"],
+      ["publishedAt", "日期", "该版本发布日期"],
+      ["platform", "字符串", "适用系统"],
+      ["fileName", "字符串", "安装包文件名"],
+      ["size", "字符串", "安装包大小"],
+      ["sha256", "字符串", "安装包 SHA-256 校验值，留空表示暂未提供"],
+      ["downloadUrl", "URL", "安装包下载地址"],
+      ["releasePage", "URL", "版本发布页面地址"],
+      ["releaseNotes", "字符串", "该版本更新说明"],
+      ["mandatory", "布尔值", "是否强制更新"]
+    ];
+    const endpoint = (method, url, desc, label) =>
+      '<div class="api-endpoint">' +
+        '<span class="api-method">' + method + "</span>" +
+        '<code class="api-path">' + escapeHtml(url) + "</code>" +
+        '<button class="btn btn-secondary btn-sm" type="button" data-copy-url="' + escapeHtml(label) + '">复制链接</button>' +
+        '<p>' + escapeHtml(desc) + "</p>" +
+      "</div>";
+
+    return (
+      '<div class="wrap">' +
+        '<div class="page-head">' + breadcrumb([{ label: "更新 API" }]) +
+          "<h1>软件更新 API</h1><p>给桌面软件读取的版本清单。每次发布新版本时，页面、RSS 与本接口由同一份数据自动生成，不会不一致。</p></div>" +
+        '<div class="api-section">' +
+          '<h2 class="faq-title" style="margin-top:0">接口地址</h2>' +
+          endpoint("GET", "/api/update.json", "返回全部工具的最新版本清单，适合一次拉取后按 id 查找。", allApi) +
+          endpoint("GET", "/api/update/<id>.json", "返回单个工具的更新信息，例如 /api/update/picmatch.json。", baseUrl + "/api/update/picmatch.json") +
+          '<p class="api-note">' + icon("info", 15) + " 静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。</p>" +
+        "</div>" +
+        '<div class="api-section">' +
+          '<h2 class="faq-title">检查更新的流程</h2>' +
+          '<ol class="guide-steps">' +
+            '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>请求清单</h3><p>GET <code>/api/update.json</code>，解析 JSON，找到与软件 <code>id</code> 一致的条目。</p></div></li>' +
+            '<li class="guide-step"><span class="guide-step-num">2</span><div><h3>比较版本</h3><p>把服务器 <code>versionCode</code> 与本地版本比较；服务器更大则提示更新，<code>mandatory</code> 为 true 时强制更新。</p></div></li>' +
+            '<li class="guide-step"><span class="guide-step-num">3</span><div><h3>下载并校验</h3><p>读取 <code>downloadUrl</code> 下载安装包；若 <code>sha256</code> 非空，先计算文件哈希比对一致后再安装。</p></div></li>' +
+          "</ol>" +
+        "</div>" +
+        '<div class="api-section">' +
+          '<h2 class="faq-title">响应示例</h2>' +
+          '<pre class="code-block api-code"><code>' + escapeHtml(example) + "</code></pre>" +
+        "</div>" +
+        '<div class="api-section">' +
+          '<h2 class="faq-title">字段说明</h2>' +
+          '<div class="api-table"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody>' +
+            fields.map((f) => "<tr><td><code>" + escapeHtml(f[0]) + "</code></td><td>" + escapeHtml(f[1]) + "</td><td>" + escapeHtml(f[2]) + "</td></tr>").join("") +
+          "</tbody></table></div>" +
+        "</div>" +
+        '<div class="api-section" style="padding-bottom:64px">' +
+          '<h2 class="faq-title">客户端接入示例</h2>' +
+          '<pre class="code-block api-code"><code>' + escapeHtml(
+            "// C++（libcurl）：启动时检查是否有新版本\n" +
+            "auto res = curl_easy_perform(curl); // GET https://tangyuan-wan.github.io/api/update.json\n" +
+            "// 解析 JSON，找到 id == \"picmatch\" 的条目\n" +
+            "// if (remote.versionCode > localVersionCode) {\n" +
+            "//     showUpdateDialog(remote.version, remote.releaseNotes, remote.downloadUrl);\n" +
+            "// }"
+          ) + "</code></pre>" +
+          '<p class="api-note">' + icon("info", 15) + " 发布新版本时只需修改 <code>assets/js/posts.js</code> 中 <code>TOOLS</code> 的版本号、文件名、校验值与下载地址，再运行 <code>node scripts/generate-feeds.js</code> 并推送，API 会自动同步。</p>" +
         "</div>" +
       "</div>"
     );
@@ -292,10 +534,12 @@
         '<div class="page-head">' + breadcrumb([{ label: "关于" }]) +
           "<h1>关于本站</h1><p>" + escapeHtml(SITE.subtitle) + "</p></div>" +
         '<section class="about-panel">' + paragraphs +
-          '<h2 style="margin:0 0 10px;font-size:18px">适用环境</h2>' +
+          '<h2 style="margin:0 0 10px;font-size:18px">技术栈与方向</h2>' +
           '<div class="about-tags">' + (SITE.skills || []).map((s) => '<span class="pill pill-blue">' + escapeHtml(s) + "</span>").join("") + "</div>" +
           '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/download">' + icon("download", 18) + "去下载</a>" +
+            '<a class="btn btn-primary" href="#/archive">' + icon("book", 18) + "读文章</a>" +
+            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "去下载</a>" +
+            '<a class="btn btn-secondary" href="#/api">' + icon("api", 18) + "更新 API</a>" +
             '<a class="btn btn-secondary" href="' + escapeHtml(SITE.github) + '" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' +
             emailLink +
           "</div>" +
@@ -309,7 +553,7 @@
       '<div class="wrap" style="text-align:center;padding:100px 0">' +
         '<div style="font-size:64px;font-weight:850;color:var(--accent);line-height:1">404</div>' +
         '<h1 style="margin:16px 0 8px">找不到这个页面</h1>' +
-        '<p style="color:var(--muted);margin:0 0 24px">链接可能已失效，回到首页看看有哪些工具吧。</p>' +
+        '<p style="color:var(--muted);margin:0 0 24px">链接可能已失效，回到首页看看吧。</p>' +
         '<a class="btn btn-primary" href="#/">返回首页</a>' +
       "</div>"
     );
@@ -345,6 +589,16 @@
     if (hash === "#/" || hash === "" || hash === "#") {
       setActiveNav("home");
       app.innerHTML = homeView();
+    } else if (hash === "#/archive") {
+      setActiveNav("archive");
+      app.innerHTML = archiveView();
+      title = "全部文章 · " + SITE.title;
+      description = "按时间浏览 " + SITE.title + " 的全部博客文章、发布日志与开发笔记。";
+    } else if (hash.startsWith("#/post/")) {
+      setActiveNav("archive");
+      const post = findPost(hash.slice("#/post/".length));
+      app.innerHTML = post ? postView(post.slug) : notFoundView();
+      if (post) { title = post.title + " · " + SITE.title; description = post.excerpt; }
     } else if (hash === "#/download") {
       setActiveNav("download");
       app.innerHTML = downloadsView();
@@ -363,6 +617,11 @@
       const guide = findGuide(hash.slice("#/guide/".length));
       app.innerHTML = guide ? guideDetailView(guide.id) : notFoundView();
       if (guide) { title = guide.title + " · " + SITE.title; description = guide.intro; }
+    } else if (hash === "#/api") {
+      setActiveNav("api");
+      app.innerHTML = apiView();
+      title = "更新 API · " + SITE.title;
+      description = "供桌面软件拉取最新版本号的 JSON 接口；包含版本号、下载地址与 SHA-256 校验值。";
     } else if (hash === "#/about") {
       setActiveNav("about");
       app.innerHTML = aboutView();
@@ -379,16 +638,29 @@
     if (suffix) window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast(okMsg); } catch (e) { toast("请手动复制"); }
+      document.body.removeChild(ta);
+    }
+  }
+
   app.addEventListener("click", (e) => {
     const copyBtn = e.target.closest("[data-copy-hash]");
     if (copyBtn) {
       const tool = findTool(copyBtn.getAttribute("data-copy-hash"));
-      if (tool && tool.sha256) {
-        const text = tool.sha256;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => toast("校验值已复制"));
-        } else toast("请手动选择复制");
-      }
+      if (tool && tool.sha256) copyText(tool.sha256, "校验值已复制");
+      return;
+    }
+    const urlBtn = e.target.closest("[data-copy-url]");
+    if (urlBtn) {
+      copyText(urlBtn.getAttribute("data-copy-url"), "接口地址已复制");
     }
   });
 
