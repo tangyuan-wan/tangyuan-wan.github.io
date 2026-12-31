@@ -172,9 +172,15 @@
 
   function sideDownloadCard(tool) {
     const guide = guideForTool(tool.id);
+    const ready = tool.fileReady !== false;
     const hashRow = tool.sha256
       ? '<div class="hash-box">SHA-256：' + escapeHtml(tool.sha256) + "</div>"
       : "";
+    const downloadBtn = ready
+      ? '<a class="btn btn-primary btn-block" href="' + escapeHtml(tool.downloadUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        icon("download", 18) + "立即下载安装包</a>"
+      : '<button class="btn btn-secondary btn-block" type="button" disabled style="opacity:.65;cursor:not-allowed">' +
+        icon("download", 18) + "安装包待上传</button>";
     return (
       '<aside class="side-card">' +
         '<div class="safe-head" style="margin-bottom:16px">' +
@@ -189,8 +195,7 @@
           '<div class="info-row"><dt>版本编号</dt><dd>' + escapeHtml(tool.versionCode) + "</dd></div>" +
         "</dl>" +
         hashRow +
-        '<a class="btn btn-primary btn-block" href="' + escapeHtml(tool.downloadUrl) + '" target="_blank" rel="noopener noreferrer">' +
-          icon("download", 18) + "立即下载安装包</a>" +
+        downloadBtn +
         (guide ? '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="#/guide/' + encodeURIComponent(guide.id) + '">' +
           icon("book", 16) + "查看使用说明</a>" : "") +
         '<p class="side-note">下载后若浏览器或系统提示安全警告，选择「保留 / 仍要运行」即可；不确定时可用 HashVerify 校验文件。</p>' +
@@ -454,7 +459,8 @@
         downloadUrl: t.downloadUrl,
         releasePage: t.releasePage || t.downloadUrl,
         releaseNotes: t.releaseNotes || "",
-        mandatory: !!t.mandatory
+        mandatory: !!t.mandatory,
+        fileReady: t.fileReady !== false
       }))
     }, null, 2);
     const fields = [
@@ -472,7 +478,8 @@
       ["downloadUrl", "URL", "安装包下载地址"],
       ["releasePage", "URL", "版本发布页面地址"],
       ["releaseNotes", "字符串", "该版本更新说明"],
-      ["mandatory", "布尔值", "是否强制更新"]
+      ["mandatory", "布尔值", "是否强制更新"],
+      ["fileReady", "布尔值", "安装包是否已实际上传到本站 downloads/ 目录；false 时客户端应忽略下载"]
     ];
     const endpoint = (method, url, desc, label) =>
       '<div class="api-endpoint">' +
@@ -520,7 +527,7 @@
             "//     showUpdateDialog(remote.version, remote.releaseNotes, remote.downloadUrl);\n" +
             "// }"
           ) + "</code></pre>" +
-          '<p class="api-note">' + icon("info", 15) + " 发布新版本时只需修改 <code>assets/js/posts.js</code> 中 <code>TOOLS</code> 的版本号、文件名、校验值与下载地址，再运行 <code>node scripts/generate-feeds.js</code> 并推送，API 会自动同步。</p>" +
+          '<p class="api-note">' + icon("info", 15) + " 安装包直接托管在本站 <code>downloads/</code> 目录，不依赖其他仓库。发布时运行 <code>node scripts/publish-package.js --file &lt;安装包路径&gt; --id &lt;工具id&gt; --version &lt;版本号&gt; --upload</code>，会自动上传文件、计算 SHA-256 并同步刷新页面与 API。</p>" +
         "</div>" +
       "</div>"
     );
