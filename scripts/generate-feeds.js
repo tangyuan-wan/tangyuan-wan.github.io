@@ -135,7 +135,8 @@ function urlEntry(loc, lastmod, freq, priority) {
 
 const urls = [
   urlEntry(base + "/", latest, "weekly", "1.0"),
-  urlEntry(base + "/#/archive", latest, "weekly", "0.9"),
+  urlEntry(base + "/#/daily", latest, "weekly", "0.9"),
+  urlEntry(base + "/#/archive", latest, "weekly", "0.8"),
   urlEntry(base + "/#/download", latest, "weekly", "0.9"),
   urlEntry(base + "/#/guides", latest, "weekly", "0.8"),
   urlEntry(base + "/#/api", latest, "weekly", "0.8"),
