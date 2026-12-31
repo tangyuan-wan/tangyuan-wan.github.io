@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>工具箱 · 使用说明更新</title>
+    <title>代码与日常 · 文章更新</title>
     <link>https://tangyuan-wan.github.io/</link>
-    <description>提供各桌面工具的稳定版安装包、版本信息与图文使用说明，下载后按步骤即可使用。</description>
+    <description>tangyuan-wan 的个人博客：记录桌面工具开发、版本发布与使用说明，并提供安装包下载和软件自动更新接口。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 14:51:29 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 15:11:30 GMT</lastBuildDate>
+
+    <item>
+      <title>PicMatch v1.0 发布：本地图片查重与相似图整理</title>
+      <link>https://tangyuan-wan.github.io/#/post/picmatch-1-0-release</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/picmatch-1-0-release</guid>
+      <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
+      <description>第一版正式打包发布。扫描文件夹、分组预览相似图片、确认后再清理，全程只在本地运行。</description>
+    <category>版本发布</category>
+    <category>PicMatch</category>
+    </item>
 
     <item>
       <title>PicMatch 安装与使用说明</title>
@@ -14,7 +24,37 @@
       <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
       <description>跟着下面的步骤，三分钟完成安装并找出第一组重复图片。</description>
     <category>PicMatch</category>
-    <category>教程</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>把博客、安装包和自动更新接口放在一起</title>
+      <link>https://tangyuan-wan.github.io/#/post/site-with-update-api</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/site-with-update-api</guid>
+      <pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate>
+      <description>这个站点既是个人博客，也是工具的分发入口：文章记录想法，下载模块交付安装包，API 负责版本同步。</description>
+    <category>站点设计</category>
+    <category>API</category>
+    </item>
+
+    <item>
+      <title>用感知哈希找相似图片：一点实践笔记</title>
+      <link>https://tangyuan-wan.github.io/#/post/perceptual-hash-notes</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/perceptual-hash-notes</guid>
+      <pubDate>Mon, 21 Dec 2026 16:00:00 GMT</pubDate>
+      <description>完全相同的图片用文件哈希就够了，改过尺寸或压缩过的相似图，需要换个思路。</description>
+    <category>开发笔记</category>
+    <category>算法</category>
+    </item>
+
+    <item>
+      <title>HashVerify 发布：下载完先校验一下文件</title>
+      <link>https://tangyuan-wan.github.io/#/post/hashverify-release</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/hashverify-release</guid>
+      <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
+      <description>拖入文件即可计算 MD5、SHA-1、SHA-256，和发布页的校验值比对一下，下载是否完整心里有数。</description>
+    <category>版本发布</category>
+    <category>HashVerify</category>
     </item>
 
     <item>
@@ -24,7 +64,17 @@
       <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
       <description>下载文件后先校验哈希，确认文件完整无改动。</description>
     <category>HashVerify</category>
-    <category>教程</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>格式转换助手 v1.0：批量拖进去，选好格式就行</title>
+      <link>https://tangyuan-wan.github.io/#/post/zhuanhuan-1-0</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/zhuanhuan-1-0</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
+      <description>把一批文件拖进窗口，选择目标格式和输出目录，一次处理完，不用逐个打开软件。</description>
+    <category>版本发布</category>
+    <category>格式转换助手</category>
     </item>
 
     <item>
@@ -34,7 +84,17 @@
       <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
       <description>批量转换常用文件格式，拖进去、选格式、开始转换。</description>
     <category>格式转换助手</category>
-    <category>教程</category>
+    <category>使用说明</category>
+    </item>
+
+    <item>
+      <title>给桌面软件设计一套简单的自动更新约定</title>
+      <link>https://tangyuan-wan.github.io/#/post/semver-and-auto-update</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/semver-and-auto-update</guid>
+      <pubDate>Fri, 04 Dec 2026 16:00:00 GMT</pubDate>
+      <description>版本号怎么比、更新包放哪、校验值怎么带，把这几件事约定清楚，自动更新就不再是难题。</description>
+    <category>开发笔记</category>
+    <category>API</category>
     </item>
   </channel>
 </rss>
