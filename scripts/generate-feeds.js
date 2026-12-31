@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 从 assets/js/posts.js 读取站点配置与文章，生成 feed.xml、sitemap.xml、robots.txt
+/* 从 assets/js/posts.js 读取站点配置、工具与使用说明，生成 feed.xml、sitemap.xml、robots.txt
    用法：node scripts/generate-feeds.js */
 
 "use strict";
@@ -16,7 +16,8 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(postsFile, "utf8"), sandbox, { filename: postsFile });
 
 const SITE = sandbox.window.SITE;
-const POSTS = sandbox.window.POSTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+const TOOLS = sandbox.window.TOOLS || [];
+const POSTS = (sandbox.window.POSTS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
 const base = SITE.siteUrl.replace(/\/+$/, "");
 
 function esc(str) {
@@ -32,10 +33,10 @@ function rfc822(dateStr) {
   return new Date(dateStr + "T00:00:00+08:00").toUTCString();
 }
 
-/* ---------- feed.xml ---------- */
+/* ---------- feed.xml（使用说明更新） ---------- */
 
 const items = POSTS.map((p) => {
-  const link = base + "/#/post/" + encodeURIComponent(p.slug);
+  const link = base + "/#/guide/" + encodeURIComponent(p.slug);
   const categories = (p.tags || []).map((t) => "    <category>" + esc(t) + "</category>").join("\n");
   return [
     "    <item>",
@@ -53,7 +54,7 @@ const rss = [
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
   "<rss version=\"2.0\">",
   "  <channel>",
-  "    <title>" + esc(SITE.title) + "</title>",
+  "    <title>" + esc(SITE.title + " · 使用说明更新") + "</title>",
   "    <link>" + esc(base + "/") + "</link>",
   "    <description>" + esc(SITE.description) + "</description>",
   "    <language>zh-CN</language>",
@@ -71,12 +72,17 @@ fs.writeFileSync(path.join(root, "feed.xml"), rss, "utf8");
 /* ---------- sitemap.xml ---------- */
 
 const latest = POSTS.length ? POSTS[0].date : new Date().toISOString().slice(0, 10);
+function urlEntry(loc, lastmod, freq, priority) {
+  return "  <url><loc>" + esc(loc) + "</loc><lastmod>" + lastmod +
+    "</lastmod><changefreq>" + freq + "</changefreq><priority>" + priority + "</priority></url>";
+}
+
 const urls = [
-  "  <url><loc>" + esc(base + "/") + "</loc><lastmod>" + latest + "</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>",
-  ...POSTS.map((p) =>
-    "  <url><loc>" + esc(base + "/#/post/" + encodeURIComponent(p.slug)) + "</loc><lastmod>" + p.date +
-    "</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>"
-  )
+  urlEntry(base + "/", latest, "weekly", "1.0"),
+  urlEntry(base + "/#/download", latest, "weekly", "0.9"),
+  urlEntry(base + "/#/guides", latest, "weekly", "0.9"),
+  ...TOOLS.map((t) => urlEntry(base + "/#/download/" + encodeURIComponent(t.id), t.updated, "monthly", "0.8")),
+  ...POSTS.map((p) => urlEntry(base + "/#/guide/" + encodeURIComponent(p.slug), p.date, "monthly", "0.7"))
 ];
 
 const sitemap = [
@@ -100,4 +106,4 @@ fs.writeFileSync(path.join(root, "robots.txt"), [
 ].join("\n"), "utf8");
 
 console.log("已生成 feed.xml / sitemap.xml / robots.txt");
-console.log("站点地址：" + base + " | 文章数：" + POSTS.length);
+console.log("站点地址：" + base + " | 工具数：" + TOOLS.length + " | 使用说明：" + POSTS.length);
