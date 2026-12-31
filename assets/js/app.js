@@ -656,7 +656,7 @@
   }
 
   function render() {
-    const hash = decodeURIComponent(location.hash || "#/");
+    const hash = decodeURIComponent(location.hash || "#/").split("?")[0];
     let title = SITE.title + " · " + SITE.subtitle;
     let description = SITE.description;
 
