@@ -1,7 +1,166 @@
 /* 日常 —— 由 scripts/sync-bilibili.js 自动从哔哩哔哩动态同步生成，请勿手动修改 */
 window.DAILY = {
-  mid: "",
-  source: "",
-  updatedAt: "",
-  items: []
+  "mid": "1439138297",
+  "source": "https://space.bilibili.com/1439138297",
+  "updatedAt": "2026-12-31 23:59",
+  "items": [
+    {
+      "id": "949535583195103284",
+      "date": "2024-07-02 19:23",
+      "type": "video",
+      "kind": "视频",
+      "title": "上有天堂，下有（）（）",
+      "content": "-",
+      "forward": "",
+      "images": [],
+      "cover": "https://i2.hdslb.com/bfs/archive/2b0902fef6d985a0b487dd2dab9872b662f276ac.jpg",
+      "meta": "01:09 · 2 播放",
+      "link": "https://www.bilibili.com/video/BV1ydhNefEXt"
+    },
+    {
+      "id": "938266877504782370",
+      "date": "2024-06-02 10:34",
+      "type": "video",
+      "kind": "视频",
+      "title": "唱出了希望，唱出了友谊，唱出了梦想，唱出了回忆，唱出了勇敢，唱出了天真，更唱出了我的童年。它是我的童年的回忆，希望永远没有结局！",
+      "content": "歌曲\n你从未离去-白挺",
+      "forward": "",
+      "images": [],
+      "cover": "https://i1.hdslb.com/bfs/archive/7eb2613cfd5478dcdb8b50b331979801f44c8eb3.png",
+      "meta": "03:44 · 15 播放",
+      "link": "https://www.bilibili.com/video/BV1Rr421F7JJ"
+    },
+    {
+      "id": "934377861946540055",
+      "date": "2024-05-22 23:03",
+      "type": "video",
+      "kind": "视频",
+      "title": "参加工作后，每天过着三点一线的生活，真的觉得那时很快乐，可现在想想那时的想法真的很可笑，可悲。可惜啊再也回不去了，再见了，我的童年，我的学生时代。",
+      "content": "歌曲\n赵雷-成都",
+      "forward": "",
+      "images": [],
+      "cover": "https://i0.hdslb.com/bfs/archive/01ea596d0ffb9ffc925e7b30d3c14fd8e30ebe18.png",
+      "meta": "05:28 · 111 播放",
+      "link": "https://www.bilibili.com/video/BV1rw4m1U72B"
+    },
+    {
+      "id": "934116448764166151",
+      "date": "2024-05-22 06:08",
+      "type": "video",
+      "kind": "视频",
+      "title": "我怕的不是考不上一所好学校，而是父母眼神间流露出的失望。我怕的不是六月份的毕业，而是再也找不到那么真挚的友谊。我怕的不是三年的奋斗，而是一张卷子否定了我的努力。",
+      "content": "歌曲名\n阿冗-你的答案",
+      "forward": "",
+      "images": [],
+      "cover": "https://i0.hdslb.com/bfs/archive/54dcdd2c8c9419f19e9a8a22e6d41ac8a7b133cf.png",
+      "meta": "03:40 · 133 播放",
+      "link": "https://www.bilibili.com/video/BV1YJ4m1w7LT"
+    },
+    {
+      "id": "933613722842169384",
+      "date": "2024-05-20 21:38",
+      "type": "video",
+      "kind": "视频",
+      "title": "小学，中学，高中，12年弹指一挥间啊。当初想快点毕业，离开老师，离开那该死的学校，离开那成山的学业。现在我们离开了，我们做到了，可我们又怎样了呢？",
+      "content": "歌名\n老狼-同桌的你",
+      "forward": "",
+      "images": [],
+      "cover": "https://i2.hdslb.com/bfs/archive/126ecc001a90935b405cb1f79bb7f9e81d45069d.jpg",
+      "meta": "03:50 · 129 播放",
+      "link": "https://www.bilibili.com/video/BV1Uz421Y7RK"
+    },
+    {
+      "id": "932913071939125250",
+      "date": "2024-05-19 00:19",
+      "type": "video",
+      "kind": "视频",
+      "title": "开始的开始，我们都是孩子；最后的最后，我们都是“孩子”",
+      "content": "歌名\n南京外国语学校高三六班-北京东路的日子",
+      "forward": "",
+      "images": [],
+      "cover": "https://i0.hdslb.com/bfs/archive/8b947bd22b91d417bb2f38fba927162cd2be10a2.png",
+      "meta": "04:48 · 119 播放",
+      "link": "https://www.bilibili.com/video/BV1As421A7dE"
+    },
+    {
+      "id": "932902806914859017",
+      "date": "2024-05-18 23:39",
+      "type": "image",
+      "kind": "图文",
+      "title": "",
+      "content": "这个夏天，有悲伤，有愉快，有我们最快乐的回忆，恨时间太短，我们在一起的日子屈指可数了，一眨眼，一切都变得太快，一下子九年级了，大家在我们看不得的哪里努力着，课间的吵闹声，笑声，转瞬即逝。还有九十多天了，拍毕业照那天即将到来，那天时，我不知道我会是怎样的心情，按下快键的那一瞬间，我想每个人的心情都是及其复杂的吧，想着三年的好朋友好同学，就这样，靠一张冷冷的照片回忆里以后 ，但对我来说，这是一张意义非凡的，又温度的毕业照。从那以后，会感伤，，会怀念，那时哞哞人的什么乐趣，那是某某老师的好，的笑容。那时\n时体育课的挥泪，因八百米考试后的互相扶持，运动会的呐喊。课间的乐趣，魔性的笑声，甜蜜又不约束的灿烂笑容，互相分着零食，互相说着放学后要吃什么做什么，互谈着以后的梦想，和喜欢的明星和歌曲，还有自己的兴趣，还想约着看看电影。。。这一切真的会只有靠回忆了吗以后。从现在开始，请好好珍惜这段来之不易的友情吧，不要让自己后悔。你们会是我最美好的回忆。龙湖，我的母校，谢谢你，让我收获了太多太多，朋友，老师，不同的风景，闺蜜，让我更加坚定自己。。。\n----------------------------\n来自于逸轩凝在歌曲<<北京东路的日子>>的酷狗评论",
+      "forward": "",
+      "images": [
+        "https://i0.hdslb.com/bfs/new_dyn/06d831a30203a841491379351c1a1b7c1439138297.jpg"
+      ],
+      "cover": "",
+      "meta": "",
+      "link": "https://www.bilibili.com/opus/932902806914859017"
+    },
+    {
+      "id": "932528861323722787",
+      "date": "2024-05-17 23:28",
+      "type": "video",
+      "kind": "视频",
+      "title": "珍惜身边的人和事，学会感恩和付出。毕业不是结束，而是新的开始",
+      "content": "歌曲名\n冰冰超人-八年的爱",
+      "forward": "",
+      "images": [],
+      "cover": "https://i0.hdslb.com/bfs/archive/c1be735a1c9730669bfc46af57b184642baa64dd.png",
+      "meta": "03:13 · 102 播放",
+      "link": "https://www.bilibili.com/video/BV1mr421L7aN"
+    },
+    {
+      "id": "932524330112253984",
+      "date": "2024-05-17 23:10",
+      "type": "video",
+      "kind": "视频",
+      "title": "你们即将踏上新的人生旅程，面对更多的机遇和挑战。希望你们能够保持学习的热情，不断提升自己的能力和素质。同时，也要珍惜身边的人和事，学会感恩和付出。",
+      "content": "歌曲名\n邵师-南风北巷",
+      "forward": "",
+      "images": [],
+      "cover": "https://i0.hdslb.com/bfs/archive/a39bfa97933797cd450429a473bd5ca0132304fd.png",
+      "meta": "05:08 · 91 播放",
+      "link": "https://www.bilibili.com/video/BV1Vb421B7y3"
+    },
+    {
+      "id": "932519914924670994",
+      "date": "2024-05-17 22:53",
+      "type": "video",
+      "kind": "视频",
+      "title": "在人生的道路上，你们会面临各种挑战和困难，但不要放弃，坚持努力，相信自己一定能够克服困难，取得成功。",
+      "content": "歌曲名\n梦然-少年",
+      "forward": "",
+      "images": [],
+      "cover": "https://i2.hdslb.com/bfs/archive/12f93a2de33969f80f2b083f808e16a1181a5ec7.png",
+      "meta": "03:57 · 87 播放",
+      "link": "https://www.bilibili.com/video/BV11w4m1Q7BH"
+    },
+    {
+      "id": "932010441594372131",
+      "date": "2024-05-16 13:56",
+      "type": "video",
+      "kind": "视频",
+      "title": "光阴似箭，人依然是。原本欢乐的读书声，在一句话中结束。毕业时才回想起时间都去哪了？匆匆三年一笑而过有什么意思呢？",
+      "content": "歌名\n买辣椒也用券-起风了",
+      "forward": "",
+      "images": [],
+      "cover": "https://i2.hdslb.com/bfs/archive/b74daecb1663ea1333d6437252c05769622e8ac2.png",
+      "meta": "05:26 · 125 播放",
+      "link": "https://www.bilibili.com/video/BV1cH4y137s5"
+    },
+    {
+      "id": "931993442341355536",
+      "date": "2024-05-16 12:50",
+      "type": "video",
+      "kind": "视频",
+      "title": "以梦为马，不负青春，不负韶华",
+      "content": "歌曲\n小何-回头看，走了很远的路",
+      "forward": "",
+      "images": [],
+      "cover": "https://i1.hdslb.com/bfs/archive/491ff14c152808cf9bf19a0fb2efe74bfd4ffc20.png",
+      "meta": "03:42 · 94 播放",
+      "link": "https://www.bilibili.com/video/BV1fs421A7fZ"
+    }
+  ]
 };
