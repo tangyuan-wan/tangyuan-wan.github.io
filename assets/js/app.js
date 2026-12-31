@@ -5,7 +5,7 @@
   const POSTS = (window.POSTS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   const TOOLS = window.TOOLS || [];
   const GUIDES = window.GUIDES || [];
-  const DAILY_DATA = window.DAILY || { qq: "", source: "", updatedAt: "", items: [] };
+  const DAILY_DATA = window.DAILY || { mid: "", source: "", updatedAt: "", items: [] };
   const DAILY = (DAILY_DATA.items || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const app = document.getElementById("app");
   const toastEl = document.getElementById("toast");
@@ -162,7 +162,7 @@
     );
   }
 
-  /* ---------- 日常（来自 QQ 空间，结尾带 /p 的说说） ---------- */
+  /* ---------- 日常（来自哔哩哔哩动态） ---------- */
 
   function dailyTimeParts(dt) {
     const s = String(dt || "");
@@ -174,18 +174,39 @@
   function dailyItemCard(item) {
     const t = dailyTimeParts(item.date);
     const images = (item.images || []).filter(Boolean);
+    const cover = item.cover || "";
+    const title = item.title || "";
+    const content = item.content || "";
+    const forward = item.forward || "";
+    const link = item.link || "";
+    const kind = item.kind || "";
+    const titleHtml = title
+      ? '<h3 class="daily-title">' + (link
+          ? '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(title) + "</a>"
+          : escapeHtml(title)) + "</h3>"
+      : "";
+    const contentHtml = content ? '<p class="daily-text">' + escapeHtml(content) + "</p>" : "";
+    const coverHtml = cover
+      ? '<a class="daily-cover" href="' + escapeHtml(link || cover) + '" target="_blank" rel="noopener noreferrer">' +
+        '<img src="' + escapeHtml(cover) + '" alt="动态封面" loading="lazy" referrerpolicy="no-referrer"></a>'
+      : "";
     const imgHtml = images.length
       ? '<div class="daily-images">' + images.map((u) =>
           '<a class="daily-img" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">' +
           '<img src="' + escapeHtml(u) + '" alt="日常配图" loading="lazy" referrerpolicy="no-referrer"></a>'
         ).join("") + "</div>"
       : "";
+    const forwardHtml = forward ? '<p class="daily-forward">' + escapeHtml(forward) + "</p>" : "";
+    const footParts = [];
+    if (kind) footParts.push('<span class="daily-kind">' + escapeHtml(kind) + "</span>");
+    if (item.meta) footParts.push("<span>" + escapeHtml(item.meta) + "</span>");
+    if (link) footParts.push('<a class="daily-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">查看原动态 ↗</a>');
+    const footHtml = footParts.length ? '<div class="daily-foot">' + footParts.join("") + "</div>" : "";
     return (
       '<article class="daily-item">' +
         '<time class="daily-date"><strong>' + escapeHtml(t.md) + "</strong><span>" + escapeHtml(t.hm) + "</span></time>" +
         '<div class="daily-body">' +
-          '<p class="daily-text">' + escapeHtml(item.content || "") + "</p>" +
-          imgHtml +
+          titleHtml + contentHtml + coverHtml + imgHtml + forwardHtml + footHtml +
         "</div>" +
       "</article>"
     );
@@ -196,25 +217,29 @@
   }
 
   function dailyEmpty() {
+    const mid = DAILY_DATA.mid || "";
     return (
       '<div class="daily-empty">' +
         '<div class="daily-empty-icon">' + icon("book", 26) + "</div>" +
         "<h3>还没有日常</h3>" +
-        "<p>在 QQ 空间发一条说说，结尾加上 <code>/p</code>，同步后就会出现在这里。</p>" +
+        (mid
+          ? "<p>同步哔哩哔哩动态后，我发布的动态会出现在这里。</p>"
+          : "<p>还没有同步哔哩哔哩动态：填好 B 站 UID 后运行同步，动态就会出现在这里。</p>") +
       "</div>"
     );
   }
 
   function dailyView() {
+    const mid = DAILY_DATA.mid || "";
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "日常" }]) +
           "<h1>日常</h1>" +
-          "<p>同步自 QQ 空间 " + escapeHtml(DAILY_DATA.qq || "") + "，说说结尾带 <code>/p</code> 的会出现在这里。</p></div>" +
+          "<p>同步自哔哩哔哩动态" + (mid ? "（UID " + escapeHtml(mid) + "）" : "") + "，我发布的动态会自动出现在这里。</p></div>" +
         (DAILY.length
           ? '<div class="daily-meta">共 ' + DAILY.length + " 条" +
             (DAILY_DATA.updatedAt ? " · 最近同步 " + escapeHtml(DAILY_DATA.updatedAt) : "") +
-            (DAILY_DATA.source ? ' · <a href="' + escapeHtml(DAILY_DATA.source) + '" target="_blank" rel="noopener noreferrer">打开 QQ 空间 ↗</a>' : "") +
+            (DAILY_DATA.source ? ' · <a href="' + escapeHtml(DAILY_DATA.source) + '" target="_blank" rel="noopener noreferrer">打开哔哩哔哩空间 ↗</a>' : "") +
             "</div>" + dailyList(DAILY)
           : dailyEmpty()) +
         '<div class="hero-actions" style="padding:20px 0 64px">' +
@@ -358,7 +383,7 @@
         '<div class="hero-copy">' +
           '<span class="eyebrow"><span class="eyebrow-dot"></span>个人博客 · 日常与工具</span>' +
           '<h1>记录日常，也把工具<br><span class="accent">交到你手上</span></h1>' +
-          '<p class="hero-lead">这里不发代码教程，只写日常。我在 QQ 空间发的说说，只要结尾带上 <code>/p</code>，就会自动出现在「日常」里；工具安装包、使用说明与自动更新接口也都在同一个站点。</p>' +
+          '<p class="hero-lead">这里不发代码教程，只写日常。我在哔哩哔哩发布的动态会自动出现在「日常」里；工具安装包、使用说明与自动更新接口也都在同一个站点。</p>' +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "查看日常</a>" +
             '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载安装包</a>" +
@@ -375,7 +400,7 @@
             "<div><h2>站点里有什么</h2><p>日常 · 下载 · 更新</p></div>" +
           "</div>" +
           '<ul class="safe-list">' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：QQ 空间里以 <code>/p</code> 结尾的说说</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：同步自我的哔哩哔哩动态</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>下载</strong>：稳定版安装包与图文使用说明</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件可直接拉取最新版本</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span>所有安装包均来自作者仓库，无广告无捆绑</span></li>' +
@@ -385,7 +410,7 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        '<div class="section-head"><div><h2>最新日常</h2><p>同步自 QQ 空间，结尾带 /p 的说说</p></div>' +
+        '<div class="section-head"><div><h2>最新日常</h2><p>同步自哔哩哔哩动态</p></div>' +
           '<a class="section-link" href="#/daily">全部日常 →</a></div>' +
         (recentDaily.length ? dailyList(recentDaily) : dailyEmpty()) +
       "</div></section>" +
@@ -742,7 +767,7 @@
       setActiveNav("daily");
       app.innerHTML = dailyView();
       title = "日常 · " + SITE.title;
-      description = "同步自 QQ 空间 " + (DAILY_DATA.qq || "") + " 的日常。";
+      description = "同步自哔哩哔哩动态" + (DAILY_DATA.mid ? "（UID " + DAILY_DATA.mid + "）" : "") + "的日常。";
     } else if (hash === "#/archive") {
       setActiveNav("archive");
       app.innerHTML = archiveView();
