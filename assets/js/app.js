@@ -82,8 +82,9 @@
 
   function faqBlock(items, title) {
     if (!items || !items.length) return "";
+    const heading = title === undefined ? "常见问题" : title;
     return (
-      '<h2 class="faq-title">' + escapeHtml(title || "常见问题") + "</h2>" +
+      (heading ? '<h2 class="faq-title">' + escapeHtml(heading) + "</h2>" : "") +
       '<div class="faq-list">' + items.map((f) =>
         '<details class="faq-item"><summary>' + escapeHtml(f.q) + "</summary><p>" + escapeHtml(f.a) + "</p></details>"
       ).join("") + "</div>"
@@ -136,7 +137,7 @@
 
     return (
       '<section class="hero"><div class="wrap hero-grid">' +
-        '<div>' +
+        '<div class="hero-copy">' +
           '<span class="eyebrow"><span class="eyebrow-dot"></span>Windows 桌面工具 · 免费下载</span>' +
           '<h1>下载安装包，<br><span class="accent">照着说明直接用</span></h1>' +
           '<p class="hero-lead">这里集中提供各工具的稳定版安装包与配套使用步骤。选好工具、下载、按步骤操作，不需要配置开发环境。</p>' +
@@ -182,7 +183,7 @@
 
       '<section class="section"><div class="wrap" style="max-width:800px">' +
         '<div class="section-head"><div><h2>常见问题</h2><p>下载与使用前值得先了解</p></div></div>' +
-        faqBlock(commonFaq) +
+        faqBlock(commonFaq, "") +
       "</div></section>"
     );
   }
