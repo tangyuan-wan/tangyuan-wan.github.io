@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "jianyue",
+  "name": "简读屋",
+  "version": "待发布",
+  "versionCode": 0,
+  "publishedAt": "2026-12-31",
+  "platform": "Windows 10 / 11 · Android · HarmonyOS",
+  "fileName": "JianYue-win64.exe",
+  "size": "待上传",
+  "sha256": "",
+  "downloadUrl": "https://tangyuan-wan.github.io/downloads/JianYue-win64.exe",
+  "releasePage": "https://tangyuan-wan.github.io/#/download/jianyue",
+  "releaseNotes": "Windows / Android / HarmonyOS 三端共用书库格式、JYV2 加密方案与 WebDAV 云同步；安装包待上传。",
+  "mandatory": false,
+  "fileReady": false
+}
