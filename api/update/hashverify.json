@@ -8,10 +8,10 @@
   "platform": "Windows 10 / 11 · 64 位",
   "fileName": "hash_verify_compare.exe",
   "size": "13.2 MB",
-  "sha256": "",
+  "sha256": "a8721ce9015e8410144f202304a693ec9ef54bd0be3fd1fe4e4ba83f96ca3cc4",
   "downloadUrl": "https://tangyuan-wan.github.io/downloads/hash_verify_compare.exe",
   "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
   "releaseNotes": "V2.0：四算法并行、防伪校验图、图与文件比对、--hash / --extract / --selftest 命令行。",
   "mandatory": false,
-  "fileReady": false
+  "fileReady": true
 }
