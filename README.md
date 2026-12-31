@@ -1,4 +1,4 @@
-# 代码与日常 · 个人博客 + 软件分发与更新 API
+# 汤圆的日常 · 个人博客 + 软件分发与更新 API
 
 一个零依赖的个人站点：纯 HTML / CSS / JavaScript，不需要构建工具或服务器。**主体是个人博客**，下载只是其中一个模块，同时提供可供桌面软件自动拉取版本的 JSON 接口。推送到 GitHub 仓库开启 Pages 即可访问。
 
@@ -191,8 +191,8 @@ GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如
 
 | 字段 | 当前值 | 说明 |
 | --- | --- | --- |
-| `title` | 代码与日常 | 站名、页头、RSS 频道标题 |
-| `subtitle` | 开发随笔 · 工具下载 · 版本发布 | 导航副标题 |
+| `title` | 汤圆的日常 | 站名、页头、RSS 频道标题 |
+| `subtitle` | 哔哩哔哩动态 · 工具下载 | 导航副标题 |
 | `author` / `githubUsername` | `tangyuan-wan` | 署名与 GitHub 地址 |
 | `siteUrl` | `https://tangyuan-wan.github.io` | 自动派生，绑定自定义域名后自动切换 |
 | `email` | 空（选填） | 填写后关于页出现邮件按钮 |
