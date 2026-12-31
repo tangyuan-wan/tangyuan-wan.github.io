@@ -30,6 +30,7 @@
 ├── api/
 │   ├── update.json         # ★ 软件更新总清单（脚本生成）
 │   └── update/<id>.json    # ★ 单个工具的更新信息（脚本生成）
+├── downloads/              # ★ 安装包直接放这里，由本站托管（不关联其他仓库）
 ├── assets/
 │   ├── images/xianjing-bg.jpg   # 山水仙境背景图
 │   ├── css/style.css       # 全部样式与配色变量
@@ -38,7 +39,8 @@
 │       └── app.js          # 路由、Markdown 渲染与页面交互
 ├── scripts/
 │   ├── configure.js        # 一键替换站点身份并同步生成订阅与 API
-│   └── generate-feeds.js   # 根据 posts.js 重新生成 feed / sitemap / robots / API
+│   ├── generate-feeds.js   # 根据 posts.js 重新生成 feed / sitemap / robots / API
+│   └── publish-package.js  # ★ 一键上传安装包、算 SHA-256、刷新版本与 API
 └── README.md
 ```
 
@@ -67,10 +69,11 @@
       "fileName": "PicMatch-win64.exe",
       "size": "以实际文件为准",
       "sha256": "",
-      "downloadUrl": "https://github.com/tangyuan-wan/PicMatch/releases/latest",
-      "releasePage": "https://github.com/tangyuan-wan/PicMatch/releases/latest",
+      "downloadUrl": "https://tangyuan-wan.github.io/downloads/PicMatch-win64.exe",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/picmatch",
       "releaseNotes": "首个正式版本：...",
-      "mandatory": false
+      "mandatory": false,
+      "fileReady": false
     }
   ]
 }
@@ -84,6 +87,34 @@
 4. 网络请求失败、JSON 解析失败或字段缺失时静默跳过，不影响软件正常启动。
 
 静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。
+
+## 如何上传安装包（本站自托管，不关联其他仓库）
+
+安装包**直接放在本仓库的 `downloads/` 目录**，下载地址就是 `https://tangyuan-wan.github.io/downloads/<文件名>`。不需要建任何代码仓库，也不需要关联 PicMatch 等已有项目。
+
+### 方式一：一条命令发布（推荐）
+
+```bash
+cd github-blog
+node scripts/publish-package.js --file "D:\build\PicMatch-1.0.0-win64.exe" --id picmatch --version 1.0.0 --upload
+```
+
+这条命令会自动完成：
+
+1. 把安装包复制到 `downloads/` 并上传到线上仓库
+2. 计算真实的 `SHA-256` 和文件大小
+3. 更新 `assets/js/posts.js` 中该工具的 `version` / `versionCode` / `fileName` / `size` / `sha256` / `downloadUrl` / `updated` / `fileReady`
+4. 重新生成 `api/update.json`、`api/update/<id>.json`、`feed.xml`、`sitemap.xml`、`robots.txt` 并同步上线
+
+去掉 `--upload` 则只改本地，之后自己 `git push` 即可。可选参数：`--version-code 100`、`--notes "更新说明"`、`--mandatory`。客户端可依据 `fileReady` 判断安装包是否已真正上传；`false` 时页面显示「安装包待上传」，不会点到 404。
+
+### 方式二：网页手动上传
+
+打开 `https://github.com/tangyuan-wan/tangyuan-wan.github.io` → 进入 `downloads` 文件夹 → **Add file → Upload files** → 选择安装包 → Commit changes。然后把文件名、大小、SHA-256 填进 `assets/js/posts.js` 的 `TOOLS`，运行 `node scripts/generate-feeds.js` 推送即可。
+
+### 大小限制
+
+GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如果安装包超过 100 MB，可改用**本仓库自己的 Releases 附件**（同样不需要连接其他仓库，单文件可达 2 GB），把 `downloadUrl` 改为 `https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/<tag>/<文件名>` 即可。
 
 ## 发布新版本（改一处，全部同步）
 
@@ -113,7 +144,7 @@
 - `versionCode`：递增整数，如 `110`（客户端用它比较版本）
 - `updated` / `publishedAt`：发布日期
 - `fileName`、`size`、`sha256`：新安装包的文件名、大小与校验值
-- `downloadUrl` / `releasePage`：建议指向 GitHub Release 中可直接下载的文件地址，如 `https://github.com/tangyuan-wan/PicMatch/releases/download/v1.1.0/PicMatch-1.1.0-win64.exe`
+- `downloadUrl` / `releasePage`：默认指向本站 `https://tangyuan-wan.github.io/downloads/<文件名>` 与下载页 `#/download/<id>`，由 `publish-package.js` 自动填写；超过 100 MB 时才改用本仓库 Releases 附件地址
 - `releaseNotes`：本次更新说明
 - `mandatory`：是否强制更新
 
