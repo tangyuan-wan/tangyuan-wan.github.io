@@ -1,76 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>代码与日常</title>
+    <title>工具箱 · 使用说明更新</title>
     <link>https://tangyuan-wan.github.io/</link>
-    <description>一个基于 GitHub Pages 的极简技术博客，写写 C++、界面设计与效率工具。</description>
+    <description>提供各桌面工具的稳定版安装包、版本信息与图文使用说明，下载后按步骤即可使用。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 14:34:10 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 14:51:29 GMT</lastBuildDate>
 
     <item>
-      <title>用 C++ 与 Slint 打造本地图片查重工具</title>
-      <link>https://tangyuan-wan.github.io/#/post/picmatch-cpp-slint</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/picmatch-cpp-slint</guid>
+      <title>PicMatch 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/picmatch-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/picmatch-guide</guid>
       <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
-      <description>从需求定义到可执行的桌面程序：为什么选择 C++ 后端加 Slint 前端，以及界面打磨过程中关于白底与对比度的几点取舍。</description>
-    <category>C++</category>
-    <category>Slint</category>
-    <category>项目复盘</category>
-    </item>
-
-    <item>
-      <title>感知哈希入门：如何找出「看起来一样」的图片</title>
-      <link>https://tangyuan-wan.github.io/#/post/perceptual-hash-intro</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/perceptual-hash-intro</guid>
-      <pubDate>Mon, 14 Dec 2026 16:00:00 GMT</pubDate>
-      <description>MD5 只能找出字节完全相同的文件，而尺寸改过、压缩过的重复图片需要另一种办法。聊聊 dHash 与汉明距离。</description>
-    <category>C++</category>
-    <category>算法</category>
-    <category>图像处理</category>
-    </item>
-
-    <item>
-      <title>GitHub Pages 建站指南：从零到上线只要五分钟</title>
-      <link>https://tangyuan-wan.github.io/#/post/github-pages-start</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/github-pages-start</guid>
-      <pubDate>Sun, 29 Nov 2026 16:00:00 GMT</pubDate>
-      <description>不需要服务器、不需要域名、不需要构建工具。建一个仓库、推一次代码，就能拥有一个可以长期维护的个人博客。</description>
-    <category>GitHub</category>
+      <description>跟着下面的步骤，三分钟完成安装并找出第一组重复图片。</description>
+    <category>PicMatch</category>
     <category>教程</category>
-    <category>静态站点</category>
     </item>
 
     <item>
-      <title>Slint 界面笔记：让白底界面不显得单调</title>
-      <link>https://tangyuan-wan.github.io/#/post/slint-white-ui</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/slint-white-ui</guid>
-      <pubDate>Wed, 11 Nov 2026 16:00:00 GMT</pubDate>
-      <description>统一白色背景不代表「什么都没有」。用 1px 分隔线、留白节奏和单一强调色，就能做出清晰的层次感。</description>
-    <category>Slint</category>
-    <category>UI 设计</category>
-    <category>C++</category>
+      <title>HashVerify 安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/hashverify-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/hashverify-guide</guid>
+      <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
+      <description>下载文件后先校验哈希，确认文件完整无改动。</description>
+    <category>HashVerify</category>
+    <category>教程</category>
     </item>
 
     <item>
-      <title>写给开发者的 Markdown 写作备忘</title>
-      <link>https://tangyuan-wan.github.io/#/post/markdown-cheatsheet</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/markdown-cheatsheet</guid>
-      <pubDate>Mon, 19 Oct 2026 16:00:00 GMT</pubDate>
-      <description>一张够用的语法速查表，外加几条让技术文章更好读的写作习惯。</description>
-    <category>Markdown</category>
-    <category>写作</category>
-    <category>工具</category>
-    </item>
-
-    <item>
-      <title>2026 年我常用的效率工具清单</title>
-      <link>https://tangyuan-wan.github.io/#/post/developer-toolkit-2026</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/post/developer-toolkit-2026</guid>
-      <pubDate>Mon, 07 Sep 2026 16:00:00 GMT</pubDate>
-      <description>不追求工具最多，只留下真正每天都会打开的那几个：编辑器、终端、版本控制与笔记。</description>
-    <category>工具</category>
-    <category>效率</category>
-    <category>随笔</category>
+      <title>格式转换助手安装与使用说明</title>
+      <link>https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 GMT</pubDate>
+      <description>批量转换常用文件格式，拖进去、选格式、开始转换。</description>
+    <category>格式转换助手</category>
+    <category>教程</category>
     </item>
   </channel>
 </rss>
