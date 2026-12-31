@@ -5,8 +5,8 @@
 
 window.SITE = {
   /* ★ 站点身份：改 githubUsername / author / email 即可，其余自动派生 */
-  title: "代码与日常",
-  subtitle: "日常同步 · 工具下载 · 版本发布",
+  title: "汤圆的日常",
+  subtitle: "哔哩哔哩动态 · 工具下载",
   description: "tangyuan-wan 的个人博客：同步哔哩哔哩动态的日常，集中提供工具安装包、使用说明与软件自动更新接口。",
   author: "tangyuan-wan",
   githubUsername: "tangyuan-wan",      // GitHub 用户名，决定主页、仓库与站点地址
