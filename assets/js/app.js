@@ -5,6 +5,8 @@
   const POSTS = (window.POSTS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   const TOOLS = window.TOOLS || [];
   const GUIDES = window.GUIDES || [];
+  const DAILY_DATA = window.DAILY || { qq: "", source: "", updatedAt: "", items: [] };
+  const DAILY = (DAILY_DATA.items || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const app = document.getElementById("app");
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
@@ -160,6 +162,69 @@
     );
   }
 
+  /* ---------- 日常（来自 QQ 空间，结尾带 /p 的说说） ---------- */
+
+  function dailyTimeParts(dt) {
+    const s = String(dt || "");
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/);
+    if (!m) return { md: s, hm: "" };
+    return { md: m[2] + "-" + m[3], hm: (m[4] ? m[4] + " · " : "") + m[1] };
+  }
+
+  function dailyItemCard(item) {
+    const t = dailyTimeParts(item.date);
+    const images = (item.images || []).filter(Boolean);
+    const imgHtml = images.length
+      ? '<div class="daily-images">' + images.map((u) =>
+          '<a class="daily-img" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img src="' + escapeHtml(u) + '" alt="日常配图" loading="lazy" referrerpolicy="no-referrer"></a>'
+        ).join("") + "</div>"
+      : "";
+    return (
+      '<article class="daily-item">' +
+        '<time class="daily-date"><strong>' + escapeHtml(t.md) + "</strong><span>" + escapeHtml(t.hm) + "</span></time>" +
+        '<div class="daily-body">' +
+          '<p class="daily-text">' + escapeHtml(item.content || "") + "</p>" +
+          imgHtml +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function dailyList(items) {
+    return '<div class="daily-list">' + items.map(dailyItemCard).join("") + "</div>";
+  }
+
+  function dailyEmpty() {
+    return (
+      '<div class="daily-empty">' +
+        '<div class="daily-empty-icon">' + icon("book", 26) + "</div>" +
+        "<h3>还没有日常</h3>" +
+        "<p>在 QQ 空间发一条说说，结尾加上 <code>/p</code>，同步后就会出现在这里。</p>" +
+      "</div>"
+    );
+  }
+
+  function dailyView() {
+    return (
+      '<div class="wrap">' +
+        '<div class="page-head">' + breadcrumb([{ label: "日常" }]) +
+          "<h1>日常</h1>" +
+          "<p>同步自 QQ 空间 " + escapeHtml(DAILY_DATA.qq || "") + "，说说结尾带 <code>/p</code> 的会出现在这里。</p></div>" +
+        (DAILY.length
+          ? '<div class="daily-meta">共 ' + DAILY.length + " 条" +
+            (DAILY_DATA.updatedAt ? " · 最近同步 " + escapeHtml(DAILY_DATA.updatedAt) : "") +
+            (DAILY_DATA.source ? ' · <a href="' + escapeHtml(DAILY_DATA.source) + '" target="_blank" rel="noopener noreferrer">打开 QQ 空间 ↗</a>' : "") +
+            "</div>" + dailyList(DAILY)
+          : dailyEmpty()) +
+        '<div class="hero-actions" style="padding:20px 0 64px">' +
+          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "安装包下载</a>" +
+          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "使用说明</a>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
   function sectionsOf(guide) {
     if (!guide) return [];
     if (guide.sections && guide.sections.length) return guide.sections;
@@ -286,31 +351,31 @@
   /* ---------- 视图 ---------- */
 
   function homeView() {
-    const latest = POSTS[0];
     const latestTool = TOOLS.slice().sort((a, b) => b.updated.localeCompare(a.updated))[0];
+    const recentDaily = DAILY.slice(0, 5);
     return (
       '<section class="hero"><div class="wrap hero-grid">' +
         '<div class="hero-copy">' +
-          '<span class="eyebrow"><span class="eyebrow-dot"></span>个人博客 · 开发随笔与版本发布</span>' +
-          '<h1>写代码，也把工具<br><span class="accent">交到你手上</span></h1>' +
-          '<p class="hero-lead">这里记录桌面工具的开发过程、版本日志与使用心得。安装包、图文说明，以及供软件自动拉取版本的更新接口，都收在同一个站点里。</p>' +
+          '<span class="eyebrow"><span class="eyebrow-dot"></span>个人博客 · 日常与工具</span>' +
+          '<h1>记录日常，也把工具<br><span class="accent">交到你手上</span></h1>' +
+          '<p class="hero-lead">这里不发代码教程，只写日常。我在 QQ 空间发的说说，只要结尾带上 <code>/p</code>，就会自动出现在「日常」里；工具安装包、使用说明与自动更新接口也都在同一个站点。</p>' +
           '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/archive">' + icon("book", 18) + "阅读全部文章</a>" +
+            '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "查看日常</a>" +
             '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载安装包</a>" +
           "</div>" +
           '<div class="hero-stats">' +
-            '<div class="hero-stat"><strong>' + POSTS.length + "</strong><span>博客文章</span></div>" +
+            '<div class="hero-stat"><strong>' + DAILY.length + "</strong><span>日常</span></div>" +
             '<div class="hero-stat"><strong>' + TOOLS.length + "</strong><span>可用工具</span></div>" +
             '<div class="hero-stat"><strong>' + (latestTool ? latestTool.updated : "—") + "</strong><span>最近发布</span></div>" +
           "</div>" +
         "</div>" +
         '<div class="safe-card">' +
           '<div class="safe-head">' +
-            '<div class="safe-icon">' + icon("api", 22) + "</div>" +
-            "<div><h2>站点里有什么</h2><p>一个地址，三种用途</p></div>" +
+            '<div class="safe-icon">' + icon("book", 22) + "</div>" +
+            "<div><h2>站点里有什么</h2><p>日常 · 下载 · 更新</p></div>" +
           "</div>" +
           '<ul class="safe-list">' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>博客</strong>：开发笔记、版本发布与想法</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：QQ 空间里以 <code>/p</code> 结尾的说说</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>下载</strong>：稳定版安装包与图文使用说明</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件可直接拉取最新版本</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span>所有安装包均来自作者仓库，无广告无捆绑</span></li>' +
@@ -320,24 +385,24 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        '<div class="section-head"><div><h2>最新文章</h2><p>发布日志、开发笔记与一些实践记录</p></div>' +
-          '<a class="section-link" href="#/archive">全部文章 →</a></div>' +
-        '<div class="post-grid">' + POSTS.slice(0, 4).map(postCard).join("") + "</div>" +
+        '<div class="section-head"><div><h2>最新日常</h2><p>同步自 QQ 空间，结尾带 /p 的说说</p></div>' +
+          '<a class="section-link" href="#/daily">全部日常 →</a></div>' +
+        (recentDaily.length ? dailyList(recentDaily) : dailyEmpty()) +
       "</div></section>" +
 
       '<section class="section section-alt"><div class="wrap">' +
-        '<div class="section-head"><div><h2>安装包下载</h2><p>博客里的工具都在这里交付，附带使用说明与校验信息</p></div>' +
+        '<div class="section-head"><div><h2>安装包下载</h2><p>工具都在这里交付，附带使用说明与校验信息</p></div>' +
           '<a class="section-link" href="#/download">查看下载模块 →</a></div>' +
         '<div class="tool-grid">' + TOOLS.map(toolCard).join("") + "</div>" +
       "</div></section>" +
 
-      (latest ? '<section class="section"><div class="wrap">' +
+      '<section class="section"><div class="wrap">' +
         '<a class="api-banner" href="#/api">' +
           '<div class="api-banner-icon">' + icon("api", 24) + "</div>" +
           '<div><h3>软件开发者的更新接口</h3><p>启动时请求 <code>/api/update.json</code> 即可获取各工具的最新版本号、下载链接与 SHA-256 校验值。</p></div>' +
           '<span class="api-banner-link">查看接口文档 →</span>' +
         "</a>" +
-      "</div></section>" : "")
+      "</div></section>"
     );
   }
 
@@ -673,6 +738,11 @@
     if (hash === "#/" || hash === "" || hash === "#") {
       setActiveNav("home");
       app.innerHTML = homeView();
+    } else if (hash === "#/daily") {
+      setActiveNav("daily");
+      app.innerHTML = dailyView();
+      title = "日常 · " + SITE.title;
+      description = "同步自 QQ 空间 " + (DAILY_DATA.qq || "") + " 的日常。";
     } else if (hash === "#/archive") {
       setActiveNav("archive");
       app.innerHTML = archiveView();
