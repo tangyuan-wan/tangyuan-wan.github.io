@@ -52,6 +52,47 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
 
+/* 缓慢飘动的云雾层：位于山水背景之上、内容之下 */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: -25%;
+  width: 150%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 34% 13% at 18% 62%, rgba(255, 255, 255, .46), transparent 72%),
+    radial-gradient(ellipse 28% 11% at 52% 76%, rgba(255, 255, 255, .38), transparent 74%),
+    radial-gradient(ellipse 40% 13% at 84% 58%, rgba(255, 255, 255, .34), transparent 72%),
+    radial-gradient(ellipse 25% 9% at 36% 28%, rgba(255, 255, 255, .24), transparent 70%);
+  animation: mist-drift-a 68s ease-in-out infinite alternate;
+}
+body::after {
+  background:
+    radial-gradient(ellipse 30% 12% at 12% 78%, rgba(240, 250, 247, .44), transparent 74%),
+    radial-gradient(ellipse 36% 14% at 66% 66%, rgba(255, 255, 255, .36), transparent 72%),
+    radial-gradient(ellipse 24% 9% at 88% 34%, rgba(255, 255, 255, .26), transparent 70%);
+  animation: mist-drift-b 94s ease-in-out infinite alternate;
+}
+@keyframes mist-drift-a {
+  0%   { transform: translate3d(-6%, 0, 0); }
+  100% { transform: translate3d(6%, 1.5%, 0); }
+}
+@keyframes mist-drift-b {
+  0%   { transform: translate3d(5%, 0, 0); }
+  100% { transform: translate3d(-7%, -1%, 0); }
+}
+main, .site-footer { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none; }
+}
+
 /* 磨砂玻璃通用层 */
 .glass,
 .safe-card, .tool-card, .step-card, .side-card, .guide-step,
