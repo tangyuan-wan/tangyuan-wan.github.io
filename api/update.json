@@ -60,12 +60,12 @@
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "hash_verify_compare.exe",
       "size": "13.2 MB",
-      "sha256": "",
+      "sha256": "a8721ce9015e8410144f202304a693ec9ef54bd0be3fd1fe4e4ba83f96ca3cc4",
       "downloadUrl": "https://tangyuan-wan.github.io/downloads/hash_verify_compare.exe",
       "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
       "releaseNotes": "V2.0：四算法并行、防伪校验图、图与文件比对、--hash / --extract / --selftest 命令行。",
       "mandatory": false,
-      "fileReady": false
+      "fileReady": true
     },
     {
       "id": "zhuanhuan",
@@ -75,13 +75,13 @@
       "publishedAt": "2026-11-26",
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "M3U8-to-MP4-win64.zip",
-      "size": "待打包",
-      "sha256": "",
+      "size": "9.1 MB",
+      "sha256": "baeea02e98a3d40b635f01f1aba527f04ceb3074dd1e7542da1f79b482f89291",
       "downloadUrl": "https://tangyuan-wan.github.io/downloads/M3U8-to-MP4-win64.zip",
       "releasePage": "https://tangyuan-wan.github.io/#/download/zhuanhuan",
       "releaseNotes": "v1.0.2.00213：GUI、Web 服务与命令行三种模式；压缩包内含主程序与必须同目录的 slint_cpp.dll。",
       "mandatory": false,
-      "fileReady": false
+      "fileReady": true
     }
   ]
 }
