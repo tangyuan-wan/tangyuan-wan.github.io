@@ -8,7 +8,8 @@
 
 | 模块 | 路由 | 说明 |
 | --- | --- | --- |
-| 博客 | `#/`、`#/archive`、`#/post/<slug>` | 开发随笔、版本发布日志、实践笔记 |
+| 日常 | `#/daily` | 同步自 QQ 空间（2066341210）里结尾带 `/p` 的说说，自动去掉 `/p` 展示 |
+| 博客 | `#/`、`#/archive`、`#/post/<slug>` | 旧文章仍可访问，主导航不再展示 |
 | 下载 | `#/download`、`#/download/<id>` | 安装包、版本信息、SHA-256 校验值 |
 | 使用说明 | `#/guides`、`#/guide/<id>` | 按功能分区的完整功能说明与用法、使用提示、按功能分组的常见问题；下载详情页也直接展示同一套功能分区 |
 | 更新 API | `#/api` | 接口文档与客户端接入说明 |
@@ -36,13 +37,45 @@
 │   ├── css/style.css       # 全部样式与配色变量
 │   └── js/
 │       ├── posts.js        # ★ 站点配置 + 文章 + 工具 + 使用说明（唯一需要常改的文件）
+│       ├── daily.js        # 日常数据（由 sync-qzone.js 自动生成，勿手改）
 │       └── app.js          # 路由、Markdown 渲染与页面交互
 ├── scripts/
 │   ├── configure.js        # 一键替换站点身份并同步生成订阅与 API
 │   ├── generate-feeds.js   # 根据 posts.js 重新生成 feed / sitemap / robots / API
-│   └── publish-package.js  # ★ 一键上传安装包、算 SHA-256、刷新版本与 API
+│   ├── publish-package.js  # ★ 一键上传安装包、算 SHA-256、刷新版本与 API
+│   └── sync-qzone.js       # ★ 从 QQ 空间同步结尾带 /p 的说说 → assets/js/daily.js
+├── qzone-cookie.txt        # 本机 QQ 空间 Cookie（已忽略，不会提交）
 └── README.md
 ```
+
+## 日常同步（QQ 空间）
+
+「日常」来自 QQ 空间 **2066341210**：发说说时只要**结尾带 `/p`**，同步后就会出现在 `#/daily`，展示时自动去掉结尾的 `/p`，文字与配图一起保存。
+
+QQ 空间没有公开 API，读取说说必须带登录态，所以需要你提供一次 Cookie（存在本机，不会上传到仓库）：
+
+1. 浏览器登录 <https://user.qzone.qq.com/2066341210>（保证能看到自己的说说）。
+2. 按 F12 打开开发者工具 → **Network（网络）** → 刷新页面 → 点任意一条发往 `user.qzone.qq.com` 的请求。
+3. 在 **Request Headers（请求头）** 里找到 `cookie:` 一整行，复制它的值。
+4. 把内容粘贴进 `github-blog/qzone-cookie.txt`（单行，整段 Cookie）。
+
+然后同步：
+
+```bash
+cd github-blog
+node scripts/sync-qzone.js --dry-run    # 先预览命中的 /p 说说，不写文件
+node scripts/sync-qzone.js --upload     # 写入 assets/js/daily.js 并推送到线上
+```
+
+常用参数：`--qq 2066341210`（默认）、`--limit 200`（最多检查多少条最新说说）、`--cookie "..."`（临时传入）、`--verbose`（打印明细）。Cookie 过期后（接口提示未登录或返回 HTML）重新复制一次即可。
+
+**自动定时同步**（Windows 任务计划，每 30 分钟一次）：
+
+```bat
+schtasks /Create /SC MINUTE /MO 30 /TN "QQ空间日常同步" /TR "node C:\Users\Lenovo\WorkBuddy\2026-12-31-22-23-03\github-blog\scripts\sync-qzone.js --upload"
+```
+
+删除任务：`schtasks /Delete /TN "QQ空间日常同步" /F`。也可以把 `node scripts/sync-qzone.js --upload` 交给其他定时工具（如 start 脚本、计划任务、CI）。
 
 ## 软件更新 API
 
