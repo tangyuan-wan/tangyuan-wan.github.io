@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* 从 assets/js/posts.js 读取站点配置、工具与使用说明，生成 feed.xml、sitemap.xml、robots.txt
+/* 从 assets/js/posts.js 读取站点配置、文章、工具与使用说明，
+   生成 feed.xml、sitemap.xml、robots.txt 及软件更新 API（api/update.json、api/update/<id>.json）
    用法：node scripts/generate-feeds.js */
 
 "use strict";
@@ -16,8 +17,9 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(postsFile, "utf8"), sandbox, { filename: postsFile });
 
 const SITE = sandbox.window.SITE;
-const TOOLS = sandbox.window.TOOLS || [];
 const POSTS = (sandbox.window.POSTS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+const TOOLS = sandbox.window.TOOLS || [];
+const GUIDES = sandbox.window.GUIDES || [];
 const base = SITE.siteUrl.replace(/\/+$/, "");
 
 function esc(str) {
@@ -33,16 +35,70 @@ function rfc822(dateStr) {
   return new Date(dateStr + "T00:00:00+08:00").toUTCString();
 }
 
-/* ---------- feed.xml（使用说明更新） ---------- */
+/* ---------- 软件更新 API ---------- */
 
-const items = POSTS.map((p) => {
-  const link = base + "/#/guide/" + encodeURIComponent(p.slug);
-  const categories = (p.tags || []).map((t) => "    <category>" + esc(t) + "</category>").join("\n");
+function toUpdateEntry(t) {
+  return {
+    id: t.id,
+    name: t.name,
+    version: t.version,
+    versionCode: t.versionCode,
+    publishedAt: t.updated,
+    platform: t.platform,
+    fileName: t.fileName,
+    size: t.size,
+    sha256: t.sha256 || "",
+    downloadUrl: t.downloadUrl,
+    releasePage: t.releasePage || t.downloadUrl,
+    releaseNotes: t.releaseNotes || "",
+    mandatory: !!t.mandatory,
+    fileReady: t.fileReady !== false
+  };
+}
+
+const apiDir = path.join(root, "api");
+const perToolDir = path.join(apiDir, "update");
+fs.mkdirSync(perToolDir, { recursive: true });
+
+const updateIndex = {
+  schemaVersion: 1,
+  updatedAt: POSTS.length ? POSTS[0].date : new Date().toISOString().slice(0, 10),
+  siteUrl: base + "/",
+  tools: TOOLS.map(toUpdateEntry)
+};
+fs.writeFileSync(path.join(apiDir, "update.json"), JSON.stringify(updateIndex, null, 2) + "\n", "utf8");
+
+TOOLS.forEach((t) => {
+  const entry = Object.assign({ schemaVersion: 1 }, toUpdateEntry(t));
+  fs.writeFileSync(path.join(perToolDir, t.id + ".json"), JSON.stringify(entry, null, 2) + "\n", "utf8");
+});
+
+/* ---------- feed.xml（文章 + 使用说明更新） ---------- */
+
+const feedItems = POSTS.map((p) => ({
+  title: p.title,
+  date: p.date,
+  link: base + "/#/post/" + encodeURIComponent(p.slug),
+  excerpt: p.excerpt,
+  tags: p.tags || []
+})).concat(GUIDES.map((g) => {
+  const tool = TOOLS.find((t) => t.id === g.toolId);
+  return {
+    title: g.title,
+    date: g.updated,
+    link: base + "/#/guide/" + encodeURIComponent(g.id),
+    excerpt: g.intro,
+    tags: [tool ? tool.name : "使用说明", "使用说明"]
+  };
+})).sort((a, b) => b.date.localeCompare(a.date));
+
+const items = feedItems.map((p) => {
+  const categories = p.tags.map((t) => "    <category>" + esc(t) + "</category>").join("\n");
   return [
     "    <item>",
     "      <title>" + esc(p.title) + "</title>",
-    "      <link>" + esc(link) + "</link>",
-    "      <guid isPermaLink=\"true\">" + esc(link) + "</guid>",
+    "      <link>" + esc(p.link) + "</link>",
+    "      <guid isPermaLink=\"true\">" + esc(p.link) + "</guid>",
     "      <pubDate>" + rfc822(p.date) + "</pubDate>",
     "      <description>" + esc(p.excerpt) + "</description>",
     categories,
@@ -54,7 +110,7 @@ const rss = [
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
   "<rss version=\"2.0\">",
   "  <channel>",
-  "    <title>" + esc(SITE.title + " · 使用说明更新") + "</title>",
+  "    <title>" + esc(SITE.title + " · 文章更新") + "</title>",
   "    <link>" + esc(base + "/") + "</link>",
   "    <description>" + esc(SITE.description) + "</description>",
   "    <language>zh-CN</language>",
@@ -79,10 +135,14 @@ function urlEntry(loc, lastmod, freq, priority) {
 
 const urls = [
   urlEntry(base + "/", latest, "weekly", "1.0"),
+  urlEntry(base + "/#/archive", latest, "weekly", "0.9"),
   urlEntry(base + "/#/download", latest, "weekly", "0.9"),
-  urlEntry(base + "/#/guides", latest, "weekly", "0.9"),
+  urlEntry(base + "/#/guides", latest, "weekly", "0.8"),
+  urlEntry(base + "/#/api", latest, "weekly", "0.8"),
+  urlEntry(base + "/#/about", latest, "monthly", "0.6"),
   ...TOOLS.map((t) => urlEntry(base + "/#/download/" + encodeURIComponent(t.id), t.updated, "monthly", "0.8")),
-  ...POSTS.map((p) => urlEntry(base + "/#/guide/" + encodeURIComponent(p.slug), p.date, "monthly", "0.7"))
+  ...POSTS.map((p) => urlEntry(base + "/#/post/" + encodeURIComponent(p.slug), p.date, "monthly", "0.7")),
+  ...GUIDES.map((g) => urlEntry(base + "/#/guide/" + encodeURIComponent(g.id), g.updated, "monthly", "0.6"))
 ];
 
 const sitemap = [
@@ -105,5 +165,5 @@ fs.writeFileSync(path.join(root, "robots.txt"), [
   ""
 ].join("\n"), "utf8");
 
-console.log("已生成 feed.xml / sitemap.xml / robots.txt");
-console.log("站点地址：" + base + " | 工具数：" + TOOLS.length + " | 使用说明：" + POSTS.length);
+console.log("已生成 feed.xml / sitemap.xml / robots.txt / api/update.json / api/update/*.json");
+console.log("站点地址：" + base + " | 文章：" + POSTS.length + " | 工具：" + TOOLS.length + " | 使用说明：" + GUIDES.length);
