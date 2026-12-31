@@ -49,31 +49,33 @@
 桌面软件启动时请求：
 
 - `GET https://tangyuan-wan.github.io/api/update.json` —— 全部工具的最新版本清单
-- `GET https://tangyuan-wan.github.io/api/update/<id>.json` —— 单个工具，例如 `/api/update/picmatch.json`
+- `GET https://tangyuan-wan.github.io/api/update/<id>.json` —— 单个工具，例如 `/api/update/hashverify.json`
+
+当前工具 id：`jianyue`（简读屋）、`gongjvxiang`（橙橘工具箱）、`goptic`（Goptic）、`hashverify`（橙橘哈希校验）、`zhuanhuan`（M3U8 转 MP4 转换器）。
 
 `api/update.json` 结构：
 
 ```json
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-31",
   "siteUrl": "https://tangyuan-wan.github.io/",
   "tools": [
     {
-      "id": "picmatch",
-      "name": "PicMatch",
-      "version": "1.0.0",
-      "versionCode": 100,
-      "publishedAt": "2026-12-28",
+      "id": "hashverify",
+      "name": "橙橘哈希校验",
+      "version": "2.0.0",
+      "versionCode": 200,
+      "publishedAt": "2026-11-30",
       "platform": "Windows 10 / 11 · 64 位",
-      "fileName": "PicMatch-win64.exe",
-      "size": "以实际文件为准",
+      "fileName": "hash_verify_compare.exe",
+      "size": "13.2 MB",
       "sha256": "",
-      "downloadUrl": "https://tangyuan-wan.github.io/downloads/PicMatch-win64.exe",
-      "releasePage": "https://tangyuan-wan.github.io/#/download/picmatch",
-      "releaseNotes": "首个正式版本：...",
+      "downloadUrl": "https://tangyuan-wan.github.io/downloads/hash_verify_compare.exe",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
+      "releaseNotes": "V2.0：四算法并行、防伪校验图、图与文件比对、命令行模式。",
       "mandatory": false,
-      "fileReady": false
+      "fileReady": true
     }
   ]
 }
@@ -90,13 +92,13 @@
 
 ## 如何上传安装包（本站自托管，不关联其他仓库）
 
-安装包**直接放在本仓库的 `downloads/` 目录**，下载地址就是 `https://tangyuan-wan.github.io/downloads/<文件名>`。不需要建任何代码仓库，也不需要关联 PicMatch 等已有项目。
+安装包**直接放在本仓库的 `downloads/` 目录**，下载地址就是 `https://tangyuan-wan.github.io/downloads/<文件名>`。不需要建任何代码仓库，也不需要关联其他已有项目。
 
 ### 方式一：一条命令发布（推荐）
 
 ```bash
 cd github-blog
-node scripts/publish-package.js --file "D:\build\PicMatch-1.0.0-win64.exe" --id picmatch --version 1.0.0 --upload
+node scripts/publish-package.js --file "D:\build\hash_verify_compare.exe" --id hashverify --version 2.0.0 --upload
 ```
 
 这条命令会自动完成：
@@ -124,11 +126,11 @@ GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如
 
 ```js
 {
-  slug: "picmatch-1-1-release",
-  title: "PicMatch v1.1 发布：...",
+  slug: "hashverify-v2-1-release",
+  title: "橙橘哈希校验 V2.1 发布：...",
   date: "2026-12-31",
-  tags: ["版本发布", "PicMatch"],
-  toolId: "picmatch",      // 选填：关联下载模块，文章右侧会自动显示下载卡片
+  tags: ["版本发布", "HashVerify"],
+  toolId: "hashverify",    // 选填：关联下载模块，文章右侧会自动显示下载卡片
   excerpt: "一句话摘要",
   content: "## 小标题\n\n正文 Markdown..."
 }
