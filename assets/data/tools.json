@@ -54,13 +54,14 @@
     "sha256": "",
     "file_ready": false,
     "published_at": "2026-12-31",
+    "sort": 30,
     "beta_enabled": true,
     "beta_label": "申请鸿蒙邀测",
-    "beta_url": "",
+    "beta_url": "https://appgallery.huawei.com/apptest/3B90xLHDIHD",
     "beta_note": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
     "beta_deadline": "",
     "beta_group": "",
-    "sort": 30
+    "updated_at": "2027-01-01T05:24:36.287Z"
   },
   {
     "id": "hashverify",
