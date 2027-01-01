@@ -927,10 +927,9 @@
         "</div>" +
         '<div class="music-dock-now">' +
           '<span class="music-disc" aria-hidden="true">' + icon("music", 19) + "</span>" +
-          '<div class="music-meta">' +
+          '<div class="music-meta" title="' + escapeHtml([track.title, track.artist, track.album, track.date].filter(Boolean).join(" · ")) + '">' +
             '<strong class="music-name">' + escapeHtml(track.title) + "</strong>" +
             '<span class="music-by">' + escapeHtml(track.artist) + "</span>" +
-            '<span class="music-album">' + escapeHtml([track.album, track.date].filter(Boolean).join(" · ")) + "</span>" +
           "</div>" +
         "</div>" +
         '<div class="music-progress">' +
