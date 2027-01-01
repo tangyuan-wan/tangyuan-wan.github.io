@@ -28,7 +28,9 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     api: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 12h10m-4-4 4 4-4 4"/>',
     fuel: '<path d="M4 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M3 22h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a2 2 0 0 0 4 0v-7l-3-3"/><path d="M7 8h5"/>',
-    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    spark: '<path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4L12 3Z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
   };
 
   function icon(name, size) {
@@ -52,11 +54,88 @@
   }
 
   function findPost(slug) { return POSTS.find((p) => p.slug === slug); }
+
+  /* ---------- 云端数据：后台保存的工具/邀测信息覆盖本地默认值 ---------- */
+  function fmtSize(n) {
+    const v = Number(n) || 0;
+    if (!v) return "";
+    if (v >= 1048576) return (v / 1048576).toFixed(1).replace(/\.0$/, "") + " MB";
+    if (v >= 1024) return (v / 1024).toFixed(0) + " KB";
+    return v + " B";
+  }
+
+  function mergeCloudTools(rows) {
+    let changed = false;
+    (rows || []).forEach((row) => {
+      if (!row || !row.id) return;
+      const id = String(row.id);
+      const sig = JSON.stringify(row);
+      let tool = findTool(id);
+      if (!tool) {
+        tool = {
+          id, name: row.name || id, icon: "box", accent: "teal", version: "1.0.0", versionCode: 0,
+          platform: "", size: "", updated: row.published_at || "", tagline: row.summary || "",
+          description: row.summary || "", fileName: "", downloadUrl: "", releasePage: "#/download/" + id,
+          sha256: "", fileReady: false, releaseNotes: "", mandatory: false, highlights: []
+        };
+        TOOLS.push(tool);
+        changed = true;
+      } else if (tool.__cloudSig === sig) {
+        return;
+      }
+      tool.__cloudSig = sig;
+      if (row.name) tool.name = row.name;
+      if (row.version) tool.version = row.version;
+      if (row.platform) tool.platform = row.platform;
+      if (row.summary) tool.tagline = row.summary;
+      if (row.notes) tool.releaseNotes = row.notes;
+      if (row.download_url) tool.downloadUrl = row.download_url;
+      if (row.file_name) tool.fileName = row.file_name;
+      if (row.file_size) tool.size = fmtSize(row.file_size) || tool.size;
+      if (typeof row.sha256 === "string") tool.sha256 = row.sha256;
+      if (typeof row.file_ready === "boolean") tool.fileReady = row.file_ready;
+      if (row.published_at) tool.updated = row.published_at;
+      tool.beta = {
+        enabled: !!row.beta_enabled,
+        label: row.beta_label || "申请鸿蒙邀测",
+        url: row.beta_url || "",
+        note: row.beta_note || "",
+        deadline: row.beta_deadline || "",
+        group: row.beta_group || ""
+      };
+      changed = true;
+    });
+    return changed;
+  }
+
+  let cloudToolsLoaded = false;
+  function loadCloudTools() {
+    if (cloudToolsLoaded) return;
+    /* 1) 部署在云服务域名下：直接读云端最新数据 */
+    const sc = window.SiteCloud;
+    const ep = (window.SITE_CLOUD && window.SITE_CLOUD.endpoint) || "";
+    const sameOrigin = !!(sc && ep && ep.indexOf("//" + location.host + "/") !== -1) || (sc && ep && ep.replace(/\/$/, "") === location.origin);
+    if (sameOrigin) {
+      sc.fetchTools().then((rows) => {
+        cloudToolsLoaded = true;
+        if (mergeCloudTools(rows)) render();
+      }).catch(() => {});
+      return;
+    }
+    /* 2) GitHub Pages：读后台同步下来的静态快照 cloud-data.js */
+    const rows = Array.isArray(window.CLOUD_TOOLS) ? window.CLOUD_TOOLS : [];
+    if (rows.length) {
+      cloudToolsLoaded = true;
+      if (mergeCloudTools(rows)) render();
+    }
+  }
+
   function findTool(id) { return TOOLS.find((t) => t.id === id); }
   function findGuide(id) { return GUIDES.find((g) => g.id === id); }
   function guideForTool(toolId) { return GUIDES.find((g) => g.toolId === toolId); }
   function readMinutes(post) {
-    return Math.max(1, Math.round(String(post.content || "").replace(/\s/g, "").length / 350));
+    const text = [post.excerpt || "", post.body || "", ((post.sections || []).map((s) => s.desc || "")).join("")].join("");
+    return Math.max(1, Math.round(text.length / 320));
   }
 
   /* ---------- 轻量 Markdown 渲染 ---------- */
@@ -139,8 +218,23 @@
     );
   }
 
+  /* 鸿蒙邀测信息：没有开启或没有内容时返回 null */
+  function betaOf(tool) {
+    const b = tool && tool.beta;
+    if (!b || !b.enabled) return null;
+    const url = String(b.url || "").trim();
+    return {
+      label: String(b.label || "申请鸿蒙邀测").trim() || "申请鸿蒙邀测",
+      url: /^https?:\/\//i.test(url) ? url : "",
+      note: String(b.note || "").trim(),
+      deadline: String(b.deadline || "").trim(),
+      group: String(b.group || "").trim()
+    };
+  }
+
   function toolCard(tool) {
     const guide = guideForTool(tool.id);
+    const beta = betaOf(tool);
     const highlight = tool.highlights || [];
     return (
       '<article class="tool-card accent-' + escapeHtml(tool.accent || "blue") + '">' +
@@ -158,6 +252,11 @@
         "</div>" +
         '<div class="tool-actions">' +
           '<a class="btn btn-primary btn-sm" href="#/download/' + encodeURIComponent(tool.id) + '">' + icon("download", 16) + "下载安装包</a>" +
+          (beta
+            ? (beta.url
+              ? '<a class="btn btn-beta btn-sm" href="' + escapeHtml(beta.url) + '" target="_blank" rel="noopener noreferrer">' + icon("spark", 16) + escapeHtml(beta.label) + "</a>"
+              : '<button class="btn btn-beta btn-sm" type="button" disabled title="邀测链接待补充">' + icon("spark", 16) + escapeHtml(beta.label) + "</button>")
+            : "") +
           (guide ? '<a class="btn btn-secondary btn-sm" href="#/guide/' + encodeURIComponent(guide.id) + '">' + icon("book", 16) + "使用说明</a>" : "") +
         "</div>" +
       "</article>"
@@ -475,7 +574,21 @@
 
   function sideDownloadCard(tool) {
     const guide = guideForTool(tool.id);
+    const beta = betaOf(tool);
     const ready = tool.fileReady !== false;
+    const betaBtn = beta
+      ? (beta.url
+        ? '<a class="btn btn-beta btn-block" style="margin-top:10px" href="' + escapeHtml(beta.url) + '" target="_blank" rel="noopener noreferrer">' + icon("spark", 18) + escapeHtml(beta.label) + "</a>"
+        : '<button class="btn btn-beta btn-block" style="margin-top:10px" type="button" disabled title="邀测链接待补充">' + icon("spark", 18) + escapeHtml(beta.label) + "</button>")
+      : "";
+    const betaBox = beta
+      ? '<div class="beta-box">' +
+          '<div class="beta-head">' + icon("spark", 15) + "<span>鸿蒙版邀测</span>" + (beta.deadline ? '<em>截止 ' + escapeHtml(beta.deadline) + '</em>' : "") + "</div>" +
+          (beta.note ? '<p class="beta-note">' + escapeHtml(beta.note) + "</p>" : "") +
+          (beta.group ? '<p class="beta-group">' + icon("users", 13) + escapeHtml(beta.group) + "</p>" : "") +
+          betaBtn +
+        "</div>"
+      : "";
     const hashRow = tool.sha256
       ? '<div class="hash-box">SHA-256：' + escapeHtml(tool.sha256) + "</div>"
       : "";
@@ -498,6 +611,7 @@
           '<div class="info-row"><dt>版本编号</dt><dd>' + escapeHtml(tool.versionCode) + "</dd></div>" +
         "</dl>" +
         hashRow +
+        betaBox +
         downloadBtn +
         (guide ? '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="#/guide/' + encodeURIComponent(guide.id) + '">' +
           icon("book", 16) + "查看使用说明</a>" : "") +
@@ -1195,4 +1309,5 @@
     "© " + SITE.since + "–" + new Date().getFullYear() + " " + SITE.author + " · 由 GitHub Pages 驱动";
   initMusicDock();
   render();
+  loadCloudTools();
 })();
