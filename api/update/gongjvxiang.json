@@ -9,9 +9,9 @@
   "fileName": "_1.0.2.0791_setup.exe",
   "size": "758.4 MB",
   "sha256": "",
-  "downloadUrl": "https://tangyuan-wan.github.io/downloads/_1.0.2.0791_setup.exe",
+  "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0791/_1.0.2.0791_setup.exe",
   "releasePage": "https://tangyuan-wan.github.io/#/download/gongjvxiang",
-  "releaseNotes": "v1.0.2.0791 安装包约 758 MB，超过 GitHub Pages 单文件 100 MB 上限，暂未托管到本站 downloads/。",
+  "releaseNotes": "v1.0.2.0791 安装包约 758 MB，通过 GitHub Releases 托管（单附件上限 2 GiB），Release 发布后即可下载。",
   "mandatory": false,
   "fileReady": false
 }
