@@ -215,7 +215,15 @@ window.TOOLS = [
     fileReady: false,
     releaseNotes: "Windows / Android / HarmonyOS 三端共用书库格式、JYV2 加密方案与 WebDAV 云同步；安装包待上传。",
     mandatory: false,
-    highlights: ["多格式", "真正按页排版", "加密书库", "三端云同步"]
+    highlights: ["多格式", "真正按页排版", "加密书库", "三端云同步"],
+    beta: {
+      enabled: true,
+      label: "申请鸿蒙邀测",
+      url: "",
+      note: "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+      deadline: "",
+      group: ""
+    }
   },
   {
     id: "gongjvxiang",
@@ -257,7 +265,15 @@ window.TOOLS = [
     fileReady: false,
     releaseNotes: "HarmonyOS / Android 双版本，安装包待上传。",
     mandatory: false,
-    highlights: ["今日油价", "调价日历", "走势统计", "油费计算"]
+    highlights: ["今日油价", "调价日历", "走势统计", "油费计算"],
+    beta: {
+      enabled: true,
+      label: "申请鸿蒙邀测",
+      url: "",
+      note: "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+      deadline: "",
+      group: ""
+    }
   },
   {
     id: "hashverify",
