@@ -927,6 +927,7 @@
       );
     }).join("");
     return (
+      '<button type="button" class="music-fab" data-music-toggle aria-label="打开音乐" title="音乐">' + icon("music", 20) + "</button>" +
       '<div class="music-dock-panel" role="region" aria-label="音乐播放器">' +
         '<div class="music-dock-head">' +
           '<span class="music-dock-title">音乐</span>' +
@@ -956,8 +957,7 @@
           '<button type="button" class="music-ctrl" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
         "</div>" +
         '<ul class="music-playlist">' + list + "</ul>" +
-      "</div>" +
-      '<button type="button" class="music-fab" data-music-toggle aria-label="打开音乐" title="音乐">' + icon("music", 20) + "</button>"
+      "</div>"
     );
   }
 
