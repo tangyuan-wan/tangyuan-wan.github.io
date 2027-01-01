@@ -1076,6 +1076,15 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") collapseMusic();
       });
+      /* 页面一滑动就收回到音乐球 */
+      let musicLastY = window.pageYOffset || 0;
+      window.addEventListener("scroll", () => {
+        const y = window.pageYOffset || 0;
+        if (Math.abs(y - musicLastY) > 6) {
+          musicLastY = y;
+          collapseMusic();
+        }
+      }, { passive: true });
     }
     loadMusicTrack(false);
   }
