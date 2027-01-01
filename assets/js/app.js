@@ -915,17 +915,6 @@
     if (!track) return "";
     const playable = !!track.audio;
     const arrow = (dir) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === "prev" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") + '"/></svg>';
-    const list = MUSIC.map((m, i) => {
-      const active = i === musicIndex;
-      return (
-        '<li><button type="button" class="music-track' + (active ? " is-active" : "") + '" data-music-go="' + i + '"' +
-          (active ? ' aria-current="true"' : "") + ">" +
-          '<span class="music-track-idx">' + (i + 1) + "</span>" +
-          '<span class="music-track-txt"><strong>' + escapeHtml(m.title) + "</strong><em>" + escapeHtml(m.artist) + "</em></span>" +
-          (m.audio ? "" : '<span class="music-track-flag">待上传</span>') +
-        "</button></li>"
-      );
-    }).join("");
     return (
       '<button type="button" class="music-fab" data-music-toggle aria-label="打开音乐" title="音乐">' + icon("music", 20) + "</button>" +
       '<div class="music-dock-panel" role="region" aria-label="音乐播放器">' +
@@ -956,7 +945,6 @@
           "</button>" +
           '<button type="button" class="music-ctrl" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
         "</div>" +
-        '<ul class="music-playlist">' + list + "</ul>" +
       "</div>"
     );
   }
