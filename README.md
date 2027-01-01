@@ -205,6 +205,25 @@ node scripts/generate-feeds.js
 
 会同时更新 `feed.xml`、`sitemap.xml`、`robots.txt`、`api/update.json` 与 `api/update/<id>.json`。配色集中在 `assets/css/style.css` 顶部的 `:root` 变量，改 `--accent` 可一键换主色。
 
+## 管理后台（安装包与鸿蒙邀测）
+
+后台页面是仓库根目录的 `admin.html`，只有通过 WorkBuddy 云服务域名的地址才能登录（GitHub Pages 上的 `admin.html` 只作占位，无法访问云端）：
+
+- 后台地址：`https://tangyuan-daily.app.workbuddy.host/admin.html?sharecode=BUZBVLGV2W`
+- 登录方式：邮箱验证码。需要在 WorkBuddy 的「云服务」面板 → 登录方式里先打开「邮箱登录」。
+- 第一个登录成功的账号会自动成为管理员，之后的账号只能看到「没有管理权限」。
+- 登录后可修改每个工具的版本、平台、简介、更新说明、安装包链接、文件名/大小/SHA-256、是否就绪，以及「鸿蒙版邀测」的开关、按钮文字、邀测链接、说明、截止日期和联系群。
+
+数据保存在云服务的 `site_tools` 表里；页面渲染时优先使用后台填写的内容，没有填写的沿用 `assets/js/posts.js` 里的默认值。
+
+### 同步到 GitHub Pages（主站）
+
+GitHub Pages 是纯静态站点，不能直接读云端。后台保存后会把数据写入 `assets/js/cloud-data.js` 快照并提交到本仓库，主站读取这份快照显示最新内容。第一次使用需要：
+
+1. 在 GitHub **Settings → Developer settings → Fine-grained personal access tokens** 新建令牌，只勾选本仓库，权限给 **Contents: Read and write**。
+2. 在后台「同步到 GitHub Pages」卡片里填入仓库（默认 `tangyuan-wan/tangyuan-wan.github.io`）、分支（`main`）和令牌，点「保存同步设置」。
+3. 之后每次保存工具信息会自动提交 `assets/js/cloud-data.js`；也可以随时点「立即同步到站点」。提交后 GitHub Pages 约 1 分钟生效。
+
 ## 本地预览与上线
 
 直接双击 `index.html`，或运行 `python -m http.server 8000` 后访问 `http://localhost:8000`。
