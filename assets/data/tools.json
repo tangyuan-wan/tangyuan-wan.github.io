@@ -18,7 +18,36 @@
     "beta_note": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
     "beta_deadline": "",
     "beta_group": "",
-    "sort": 10
+    "sort": 10,
+    "platforms": {
+      "windows": {
+        "version": "待发布",
+        "fileName": "JianYue-win64.exe",
+        "fileSize": 0,
+        "sha256": "",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/jianyue-v1.0.0/JianYue-win64.exe",
+        "fileReady": false,
+        "publishedAt": "2026-12-31"
+      },
+      "android": {
+        "version": "待发布",
+        "fileName": "JianYue-android.apk",
+        "fileSize": 0,
+        "sha256": "",
+        "downloadUrl": "",
+        "fileReady": false,
+        "publishedAt": "2026-12-31"
+      },
+      "harmonyos": {
+        "mode": "beta",
+        "betaEnabled": true,
+        "betaLabel": "申请鸿蒙邀测",
+        "betaUrl": "",
+        "betaNote": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+        "betaDeadline": "",
+        "betaGroup": ""
+      }
+    }
   },
   {
     "id": "gongjvxiang",
@@ -39,7 +68,18 @@
     "beta_note": "",
     "beta_deadline": "",
     "beta_group": "",
-    "sort": 20
+    "sort": 20,
+    "platforms": {
+      "windows": {
+        "version": "1.0.2.0791",
+        "fileName": "_1.0.2.0791_setup.exe",
+        "fileSize": 795245798,
+        "sha256": "",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0791/_1.0.2.0791_setup.exe",
+        "fileReady": false,
+        "publishedAt": "2026-11-29"
+      }
+    }
   },
   {
     "id": "goptic",
@@ -54,14 +94,40 @@
     "sha256": "",
     "file_ready": false,
     "published_at": "2026-12-31",
-    "sort": 30,
     "beta_enabled": true,
     "beta_label": "申请鸿蒙邀测",
-    "beta_url": "https://appgallery.huawei.com/apptest/3B90xLHDIHD",
+    "beta_url": "",
     "beta_note": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
     "beta_deadline": "",
     "beta_group": "",
-    "updated_at": "2027-01-01T05:24:36.287Z"
+    "sort": 30,
+    "platforms": {
+      "android": {
+        "version": "待发布",
+        "fileName": "Goptic-android.apk",
+        "fileSize": 0,
+        "sha256": "",
+        "downloadUrl": "",
+        "fileReady": false,
+        "publishedAt": "2026-12-31"
+      },
+      "harmonyos": {
+        "version": "待发布",
+        "fileName": "Goptic.hap",
+        "fileSize": 0,
+        "sha256": "",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/goptic-v1.0.0/Goptic.hap",
+        "fileReady": false,
+        "publishedAt": "2026-12-31",
+        "mode": "beta",
+        "betaEnabled": true,
+        "betaLabel": "申请鸿蒙邀测",
+        "betaUrl": "",
+        "betaNote": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+        "betaDeadline": "",
+        "betaGroup": ""
+      }
+    }
   },
   {
     "id": "hashverify",
@@ -82,7 +148,18 @@
     "beta_note": "",
     "beta_deadline": "",
     "beta_group": "",
-    "sort": 40
+    "sort": 40,
+    "platforms": {
+      "windows": {
+        "version": "2.0.0",
+        "fileName": "hash_verify_compare.exe",
+        "fileSize": 13841200,
+        "sha256": "a8721ce9015e8410144f202304a693ec9ef54bd0be3fd1fe4e4ba83f96ca3cc4",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/hashverify-v2.0.0/hash_verify_compare.exe",
+        "fileReady": true,
+        "publishedAt": "2026-11-30"
+      }
+    }
   },
   {
     "id": "zhuanhuan",
@@ -97,13 +174,23 @@
     "sha256": "baeea02e98a3d40b635f01f1aba527f04ceb3074dd1e7542da1f79b482f89291",
     "file_ready": true,
     "published_at": "2026-11-26",
-    "sort": 50,
     "beta_enabled": false,
     "beta_label": "申请鸿蒙邀测",
     "beta_url": "",
     "beta_note": "",
     "beta_deadline": "",
     "beta_group": "",
-    "updated_at": "2027-01-01T05:12:43.503Z"
+    "sort": 50,
+    "platforms": {
+      "windows": {
+        "version": "1.0.2.00213",
+        "fileName": "M3U8-to-MP4-win64.zip",
+        "fileSize": 9542042,
+        "sha256": "baeea02e98a3d40b635f01f1aba527f04ceb3074dd1e7542da1f79b482f89291",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/zhuanhuan-v1.0.2.00213/M3U8-to-MP4-win64.zip",
+        "fileReady": true,
+        "publishedAt": "2026-11-26"
+      }
+    }
   }
 ]
