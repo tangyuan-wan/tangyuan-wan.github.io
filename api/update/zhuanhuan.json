@@ -12,6 +12,9 @@
   "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/zhuanhuan-v1.0.2.00213/M3U8-to-MP4-win64.zip",
   "checkUrl": "https://tangyuan-wan.github.io/api/update/zhuanhuan.json",
   "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/zhuanhuan",
+  "platforms": [
+    "windows"
+  ],
   "releasePage": "https://tangyuan-wan.github.io/#/download/zhuanhuan",
   "releaseNotes": "v1.0.2.00213：GUI、Web 服务与命令行三种模式；压缩包内含主程序与必须同目录的 slint_cpp.dll。",
   "mandatory": false,
