@@ -96,12 +96,13 @@
     "sha256": "baeea02e98a3d40b635f01f1aba527f04ceb3074dd1e7542da1f79b482f89291",
     "file_ready": true,
     "published_at": "2026-11-26",
+    "sort": 50,
     "beta_enabled": false,
     "beta_label": "申请鸿蒙邀测",
     "beta_url": "",
     "beta_note": "",
     "beta_deadline": "",
     "beta_group": "",
-    "sort": 50
+    "updated_at": "2027-01-01T05:12:43.503Z"
   }
 ]
