@@ -378,32 +378,33 @@
   function homeView() {
     const latestTool = TOOLS.slice().sort((a, b) => b.updated.localeCompare(a.updated))[0];
     const recentDaily = DAILY.slice(0, 5);
+    const syncDate = (DAILY_DATA.updatedAt || "").slice(0, 10) || (latestTool ? latestTool.updated : "—");
     return (
       '<section class="hero"><div class="wrap hero-grid">' +
         '<div class="hero-copy">' +
-          '<span class="eyebrow"><span class="eyebrow-dot"></span>个人博客 · 日常与工具</span>' +
-          '<h1>记录日常，也把工具<br><span class="accent">交到你手上</span></h1>' +
-          '<p class="hero-lead">这里不发代码教程，只写日常。我在哔哩哔哩发布的动态会自动出现在「日常」里；工具安装包、使用说明与自动更新接口也都在同一个站点。</p>' +
+          '<span class="eyebrow"><span class="eyebrow-dot"></span>哔哩哔哩动态 · 日常与工具</span>' +
+          '<h1>我在 B 站的日常<br><span class="accent">都收在这里</span></h1>' +
+          '<p class="hero-lead">这里是我的日常站点：我在哔哩哔哩发布的每条动态都会自动同步到「日常」，配图和封面一并保留；也顺手放着自己写的小工具，安装包、使用说明和自动更新接口都在这里。</p>' +
           '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "查看日常</a>" +
-            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载安装包</a>" +
+            '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "逛逛日常</a>" +
+            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载工具</a>" +
           "</div>" +
           '<div class="hero-stats">' +
-            '<div class="hero-stat"><strong>' + DAILY.length + "</strong><span>日常</span></div>" +
+            '<div class="hero-stat"><strong>' + DAILY.length + "</strong><span>已同步动态</span></div>" +
             '<div class="hero-stat"><strong>' + TOOLS.length + "</strong><span>可用工具</span></div>" +
-            '<div class="hero-stat"><strong>' + (latestTool ? latestTool.updated : "—") + "</strong><span>最近发布</span></div>" +
+            '<div class="hero-stat"><strong>' + syncDate + "</strong><span>最近同步</span></div>" +
           "</div>" +
         "</div>" +
         '<div class="safe-card">' +
           '<div class="safe-head">' +
             '<div class="safe-icon">' + icon("book", 22) + "</div>" +
-            "<div><h2>站点里有什么</h2><p>日常 · 下载 · 更新</p></div>" +
+            "<div><h2>站点里有什么</h2><p>日常 · 工具 · 更新</p></div>" +
           "</div>" +
           '<ul class="safe-list">' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：同步自我的哔哩哔哩动态</span></li>' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>下载</strong>：稳定版安装包与图文使用说明</span></li>' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件可直接拉取最新版本</span></li>' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span>所有安装包均来自作者仓库，无广告无捆绑</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：自动同步自我的哔哩哔哩动态</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>工具</strong>：自己写的小工具，附安装包与使用说明</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件启动时可直接拉取最新版本</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span>配图和封面保留原图，可跳转查看原动态</span></li>' +
           "</ul>" +
           '<div class="safe-foot">' + icon("info", 14) + "<span>" + escapeHtml(SITE.notice) + "</span></div>" +
         "</div>" +
@@ -708,11 +709,11 @@
         '<div class="page-head">' + breadcrumb([{ label: "关于" }]) +
           "<h1>关于本站</h1><p>" + escapeHtml(SITE.subtitle) + "</p></div>" +
         '<section class="about-panel">' + paragraphs +
-          '<h2 style="margin:0 0 10px;font-size:18px">技术栈与方向</h2>' +
+          '<h2 style="margin:0 0 10px;font-size:18px">标签与方向</h2>' +
           '<div class="about-tags">' + (SITE.skills || []).map((s) => '<span class="pill pill-blue">' + escapeHtml(s) + "</span>").join("") + "</div>" +
           '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/archive">' + icon("book", 18) + "读文章</a>" +
-            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "去下载</a>" +
+            '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "看日常</a>" +
+            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "看工具</a>" +
             '<a class="btn btn-secondary" href="#/api">' + icon("api", 18) + "更新 API</a>" +
             '<a class="btn btn-secondary" href="' + escapeHtml(SITE.github) + '" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' +
             emailLink +
@@ -772,7 +773,7 @@
       setActiveNav("archive");
       app.innerHTML = archiveView();
       title = "全部文章 · " + SITE.title;
-      description = "按时间浏览 " + SITE.title + " 的全部博客文章、发布日志与开发笔记。";
+      description = "按时间浏览 " + SITE.title + " 的全部文章与发布日志。";
     } else if (hash.startsWith("#/post/")) {
       setActiveNav("archive");
       const post = findPost(hash.slice("#/post/".length));
