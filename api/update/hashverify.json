@@ -12,6 +12,9 @@
   "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/hashverify-v2.0.0/hash_verify_compare.exe",
   "checkUrl": "https://tangyuan-wan.github.io/api/update/hashverify.json",
   "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/hashverify",
+  "platforms": [
+    "windows"
+  ],
   "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
   "releaseNotes": "V2.0：四算法并行、防伪校验图、图与文件比对、--hash / --extract / --selftest 命令行。",
   "mandatory": false,
