@@ -7,6 +7,7 @@
   const GUIDES = window.GUIDES || [];
   const DAILY_DATA = window.DAILY || { mid: "", source: "", updatedAt: "", items: [] };
   const DAILY = (DAILY_DATA.items || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const MUSIC = window.MUSIC || [];
   const app = document.getElementById("app");
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
@@ -26,7 +27,8 @@
     rss: '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     api: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 12h10m-4-4 4 4-4 4"/>',
-    fuel: '<path d="M4 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M3 22h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a2 2 0 0 0 4 0v-7l-3-3"/><path d="M7 8h5"/>'
+    fuel: '<path d="M4 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M3 22h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a2 2 0 0 0 4 0v-7l-3-3"/><path d="M7 8h5"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
   };
 
   function icon(name, size) {
@@ -894,6 +896,88 @@
     });
   }
 
+  /* ---------- 全局悬浮音乐：只展示曲目信息，试听跳转官方平台 ---------- */
+  let musicDock = null;
+  let musicIndex = 0;
+  let musicOpen = true;
+
+  function musicDockMarkup() {
+    const track = MUSIC[musicIndex] || MUSIC[0];
+    if (!track) return "";
+    const extIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+    const arrow = (dir) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === "prev" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") + '"/></svg>';
+    const links = (track.links || []).map((link) =>
+      '<a class="music-link" href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(link.name) + extIcon + "</a>"
+    ).join("");
+    const dots = MUSIC.map((m, i) =>
+      '<button type="button" class="music-dot' + (i === musicIndex ? " active" : "") + '" data-music-go="' + i +
+        '" aria-label="切换到 ' + escapeHtml(m.title) + '"' + (i === musicIndex ? ' aria-current="true"' : "") + "></button>"
+    ).join("");
+    return (
+      '<div class="music-dock-panel" role="region" aria-label="音乐">' +
+        '<div class="music-dock-head">' +
+          '<span class="music-dock-title">音乐</span>' +
+          '<span class="music-dock-note">官方平台试听</span>' +
+          '<button type="button" class="music-dock-min" data-music-toggle aria-label="收起音乐" title="收起">' +
+            '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+          "</button>" +
+        "</div>" +
+        '<div class="music-dock-now">' +
+          '<span class="music-disc" aria-hidden="true">' + icon("music", 19) + "</span>" +
+          '<div class="music-meta">' +
+            '<strong class="music-name">' + escapeHtml(track.title) + "</strong>" +
+            '<span class="music-by">' + escapeHtml(track.artist) + "</span>" +
+            '<span class="music-album">' + escapeHtml([track.album, track.date].filter(Boolean).join(" · ")) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="music-links">' + links + "</div>" +
+        '<div class="music-dock-foot">' +
+          '<button type="button" class="music-step" data-music-prev aria-label="上一首">' + arrow("prev") + "</button>" +
+          '<div class="music-dots">' + dots + "</div>" +
+          '<button type="button" class="music-step" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<button type="button" class="music-fab" data-music-toggle aria-label="打开音乐" title="音乐">' + icon("music", 20) + "</button>"
+    );
+  }
+
+  function renderMusicDock() {
+    if (!musicDock || !MUSIC.length) return;
+    musicDock.innerHTML = musicDockMarkup();
+    musicDock.classList.toggle("is-open", musicOpen);
+  }
+
+  function selectMusic(index) {
+    const total = MUSIC.length;
+    if (!total) return;
+    musicIndex = ((Math.round(index) % total) + total) % total;
+    renderMusicDock();
+  }
+
+  function initMusicDock() {
+    if (!MUSIC.length) return;
+    if (!musicDock) {
+      musicDock = document.createElement("div");
+      musicDock.id = "musicDock";
+      musicDock.className = "music-dock";
+      document.body.appendChild(musicDock);
+      musicDock.addEventListener("click", (e) => {
+        if (e.target.closest("[data-music-toggle]")) {
+          musicOpen = !musicOpen;
+          musicDock.classList.toggle("is-open", musicOpen);
+          return;
+        }
+        if (e.target.closest("[data-music-prev]")) { selectMusic(musicIndex - 1); return; }
+        if (e.target.closest("[data-music-next]")) { selectMusic(musicIndex + 1); return; }
+        const go = e.target.closest("[data-music-go]");
+        if (go) selectMusic(Number(go.getAttribute("data-music-go")));
+      });
+      musicOpen = window.innerWidth > 720;
+    }
+    renderMusicDock();
+  }
+
   function render() {
     const hash = decodeURIComponent(location.hash || "#/").split("?")[0];
     let title = SITE.title + " · " + SITE.subtitle;
@@ -998,5 +1082,6 @@
   document.getElementById("footerGithub").href = SITE.github;
   document.getElementById("footerText").textContent =
     "© " + SITE.since + "–" + new Date().getFullYear() + " " + SITE.author + " · 由 GitHub Pages 驱动";
+  initMusicDock();
   render();
 })();
