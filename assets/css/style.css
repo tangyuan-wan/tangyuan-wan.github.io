@@ -720,12 +720,10 @@ main { flex: 1; }
 @keyframes music-spin { to { transform: rotate(360deg); } }
 .music-meta {
   flex: 1; min-width: 0; display: block;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; line-height: 1.4;
 }
-.music-name { display: inline; font-size: 12.5px; font-weight: 700; color: var(--text); margin-right: 5px; }
-.music-by { display: inline; font-size: 11px; color: var(--muted); }
-.music-album { display: inline; font-size: 10.5px; color: var(--subtle); }
-.music-album::before { content: "·"; margin: 0 4px; color: var(--subtle); }
+.music-name { display: inline; font-size: 12px; font-weight: 700; color: var(--text); margin-right: 4px; }
+.music-by { display: inline; font-size: 10.5px; color: var(--muted); }
 .music-progress { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
 .music-time { flex: none; min-width: 26px; font-size: 10px; color: var(--subtle); font-variant-numeric: tabular-nums; }
 .music-time:last-child { text-align: right; }
