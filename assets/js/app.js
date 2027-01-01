@@ -111,23 +111,14 @@
   let cloudToolsLoaded = false;
   function loadCloudTools() {
     if (cloudToolsLoaded) return;
-    /* 1) 部署在云服务域名下：直接读云端最新数据 */
-    const sc = window.SiteCloud;
-    const ep = (window.SITE_CLOUD && window.SITE_CLOUD.endpoint) || "";
-    const sameOrigin = !!(sc && ep && ep.indexOf("//" + location.host + "/") !== -1) || (sc && ep && ep.replace(/\/$/, "") === location.origin);
-    if (sameOrigin) {
-      sc.fetchTools().then((rows) => {
-        cloudToolsLoaded = true;
-        if (mergeCloudTools(rows)) render();
-      }).catch(() => {});
-      return;
-    }
-    /* 2) GitHub Pages：读后台同步下来的静态快照 cloud-data.js */
-    const rows = Array.isArray(window.CLOUD_TOOLS) ? window.CLOUD_TOOLS : [];
-    if (rows.length) {
-      cloudToolsLoaded = true;
-      if (mergeCloudTools(rows)) render();
-    }
+    cloudToolsLoaded = true;
+    /* 后端就是 GitHub 仓库：直接读仓库里的数据文件（同源，由后台保存时提交） */
+    fetch("assets/data/tools.json?t=" + Date.now())
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((rows) => {
+        if (mergeCloudTools(Array.isArray(rows) ? rows : [])) render();
+      })
+      .catch(() => { /* 数据文件不存在或格式错误时沿用站点默认数据 */ });
   }
 
   function findTool(id) { return TOOLS.find((t) => t.id === id); }
