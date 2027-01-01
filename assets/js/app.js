@@ -956,6 +956,7 @@
           "</button>" +
           '<button type="button" class="music-ctrl" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
         "</div>" +
+        '<div class="music-list-head"><span class="music-list-title">歌单</span><span class="music-list-num">' + MUSIC.length + " 首</span></div>" +
         '<ul class="music-playlist">' + list + "</ul>" +
       "</div>"
     );
