@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "goptic",
+  "name": "Goptic",
+  "platform": "harmonyos",
+  "platformName": "HarmonyOS",
+  "distribution": "beta",
+  "version": "待发布",
+  "versionCode": 0,
+  "publishedAt": "2026-12-31",
+  "fileName": "Goptic.hap",
+  "size": "",
+  "sha256": "",
+  "downloadUrl": "",
+  "checkUrl": "https://tangyuan-wan.github.io/api/update/goptic/harmonyos.json",
+  "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/goptic/harmonyos",
+  "releasePage": "https://tangyuan-wan.github.io/#/download/goptic",
+  "releaseNotes": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+  "mandatory": false,
+  "fileReady": false,
+  "beta": {
+    "enabled": true,
+    "label": "申请鸿蒙邀测",
+    "url": "",
+    "note": "鸿蒙版通过华为应用市场邀测分发：点开邀测链接报名，审核通过后应用市场会推送安装。",
+    "deadline": "",
+    "group": ""
+  }
+}
