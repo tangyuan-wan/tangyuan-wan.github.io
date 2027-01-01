@@ -217,29 +217,24 @@
   }
 
   function dailyEmpty() {
-    const mid = DAILY_DATA.mid || "";
     return (
       '<div class="daily-empty">' +
         '<div class="daily-empty-icon">' + icon("book", 26) + "</div>" +
         "<h3>还没有日常</h3>" +
-        (mid
-          ? "<p>同步哔哩哔哩动态后，我发布的动态会出现在这里。</p>"
-          : "<p>还没有同步哔哩哔哩动态：填好 B 站 UID 后运行同步，动态就会出现在这里。</p>") +
+        "<p>同步后，我发布的动态会出现在这里。</p>" +
       "</div>"
     );
   }
 
   function dailyView() {
-    const mid = DAILY_DATA.mid || "";
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "日常" }]) +
           "<h1>日常</h1>" +
-          "<p>同步自哔哩哔哩动态" + (mid ? "（UID " + escapeHtml(mid) + "）" : "") + "，我发布的动态会自动出现在这里。</p></div>" +
+          "<p>平时发布的视频、图文与转发，都会自动收在这里。</p></div>" +
         (DAILY.length
           ? '<div class="daily-meta">共 ' + DAILY.length + " 条" +
             (DAILY_DATA.updatedAt ? " · 最近同步 " + escapeHtml(DAILY_DATA.updatedAt) : "") +
-            (DAILY_DATA.source ? ' · <a href="' + escapeHtml(DAILY_DATA.source) + '" target="_blank" rel="noopener noreferrer">打开哔哩哔哩空间 ↗</a>' : "") +
             "</div>" + dailyList(DAILY)
           : dailyEmpty()) +
         '<div class="hero-actions" style="padding:20px 0 64px">' +
@@ -382,9 +377,9 @@
     return (
       '<section class="hero"><div class="wrap hero-grid">' +
         '<div class="hero-copy">' +
-          '<span class="eyebrow"><span class="eyebrow-dot"></span>哔哩哔哩动态 · 日常与工具</span>' +
-          '<h1>我在 B 站的日常<br><span class="accent">都收在这里</span></h1>' +
-          '<p class="hero-lead">这里是我的日常站点：我在哔哩哔哩发布的每条动态都会自动同步到「日常」，配图和封面一并保留；也顺手放着自己写的小工具，安装包、使用说明和自动更新接口都在这里。</p>' +
+          '<span class="eyebrow"><span class="eyebrow-dot"></span>日常记录 · 工具分享</span>' +
+          '<h1>把日常留在这里<br><span class="accent">也把工具交给你</span></h1>' +
+          '<p class="hero-lead">这里是我的日常站点：平时发布的动态都会自动收进「日常」，配图和封面一并保留；也顺手放着自己写的小工具，安装包、使用说明和自动更新接口都在这里。</p>' +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "逛逛日常</a>" +
             '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "下载工具</a>" +
@@ -401,7 +396,7 @@
             "<div><h2>站点里有什么</h2><p>日常 · 工具 · 更新</p></div>" +
           "</div>" +
           '<ul class="safe-list">' +
-            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：自动同步自我的哔哩哔哩动态</span></li>' +
+            '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>日常</strong>：平时发布的动态自动收在这里</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>工具</strong>：自己写的小工具，附安装包与使用说明</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span><strong>更新 API</strong>：软件启动时可直接拉取最新版本</span></li>' +
             '<li><span class="safe-check">' + icon("check", 13) + '</span><span>配图和封面保留原图，可跳转查看原动态</span></li>' +
@@ -411,7 +406,7 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        '<div class="section-head"><div><h2>最新日常</h2><p>同步自哔哩哔哩动态</p></div>' +
+        '<div class="section-head"><div><h2>最新日常</h2><p>平时发布的动态都会收在这里</p></div>' +
           '<a class="section-link" href="#/daily">全部日常 →</a></div>' +
         (recentDaily.length ? dailyList(recentDaily) : dailyEmpty()) +
       "</div></section>" +
@@ -768,7 +763,7 @@
       setActiveNav("daily");
       app.innerHTML = dailyView();
       title = "日常 · " + SITE.title;
-      description = "同步自哔哩哔哩动态" + (DAILY_DATA.mid ? "（UID " + DAILY_DATA.mid + "）" : "") + "的日常。";
+      description = "平时发布的动态与日常记录。";
     } else if (hash === "#/archive") {
       setActiveNav("archive");
       app.innerHTML = archiveView();
