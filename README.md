@@ -154,7 +154,7 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 3. 从 `downloadUrl`（当次版本直链）或 `latestDownloadUrl`（固定最新版地址）下载安装包；若 `sha256` 非空，先校验文件哈希，一致后再执行安装。
 4. 网络请求失败、JSON 解析失败或字段缺失时静默跳过，不影响软件正常启动。
 
-静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。后台 `admin.html` 保存工具信息时会自动同步刷新总表、单工具接口、三个平台接口、平台总表与平台下载跳转页；本地改 `posts.js` 后运行 `node scripts/generate-feeds.js` 可刷新全部派生文件。分平台安装包信息存在 `assets/data/tools.json` 的 `platforms` 字段中，可由后台「分平台安装包」区块分别填写。
+静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。后台 `admin.html` 保存时一次提交全部文件，自动同步刷新总表、单工具接口、三个平台接口、平台总表与平台下载跳转页；本地改 `posts.js` 后运行 `node scripts/generate-feeds.js` 可刷新全部派生文件。分平台安装包信息存在 `assets/data/tools.json` 的 `platforms` 字段中，在后台的 Windows / Android / HarmonyOS 三张卡片里分别填写即可。
 
 ## 如何上传安装包（GitHub Releases）
 
@@ -163,7 +163,7 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 1. 打开仓库 → **Releases** → **Draft a new release**（或编辑已建好的草稿）
 2. 填标签（如 `hashverify-v2.1.0`）和标题，把安装包拖进附件框
 3. 点 **Publish release** 发布，复制附件直链：`https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/<tag>/<文件名>`
-4. 打开管理后台 `https://tangyuan-wan.github.io/admin.html`，填入下载链接、文件名、大小、SHA-256，勾选「安装包已就绪」并保存——站点、更新 API 与最新版下载地址会一起更新
+4. 打开管理后台 `https://tangyuan-wan.github.io/admin.html`，在对应平台卡片里粘贴附件直链，点「保存并发布」——文件名自动识别、就绪状态自动开启，站点、更新 API 与最新版下载地址会一起更新
 
 超过 2 GiB 时用分卷压缩拆成多个附件。详见 `downloads/README.md`。
 
@@ -228,7 +228,9 @@ node scripts/generate-feeds.js
 - 后台地址：`https://tangyuan-wan.github.io/admin.html`
 - 登录方式：粘贴一个对这个仓库有写入权限的 **Fine-grained PAT**（GitHub → Settings → Developer settings → Fine-grained personal access tokens，只勾选本仓库，权限给 **Contents: Read and write**）。
 - 令牌只保存在当前浏览器的 localStorage 里，不会提交到仓库。点右上角「退出登录」即可清除。
-- 登录后可修改每个工具的版本、平台、简介、更新说明、安装包链接、文件名/大小/SHA-256、是否就绪，以及「鸿蒙版邀测」的开关、按钮文字、邀测链接、说明、截止日期和联系群；也可以新增 / 删除工具条目。
+- 一屏三张平台卡片：Windows / Android 只填安装包直链，HarmonyOS 只填邀测链接与说明；文件名自动从链接识别，就绪状态自动跟随链接，主下载链接和邀测信息自动同步，不用重复填。
+- 需要时点开每张卡片的「文件名 / 版本 / 校验」和底部的「更多设置」可细调 SHA-256、大小、简介、更新说明、截止日期、联系群、排序；也支持新增 / 删除工具。
+- 顶部或底部点「保存并发布」（或按 `Ctrl + S`），一次提交全部数据与更新 API，约 1 分钟后站点生效。
 
 页面渲染时优先使用 `tools.json` 里填写的内容，没有填写的沿用 `assets/js/posts.js` 里的默认值。
 
