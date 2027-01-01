@@ -870,6 +870,8 @@
         size: t.size,
         sha256: t.sha256 || "",
         downloadUrl: t.downloadUrl,
+        checkUrl: baseUrl + "/api/update/" + t.id + ".json",
+        latestDownloadUrl: baseUrl + "/api/download/" + t.id,
         releasePage: t.releasePage || t.downloadUrl,
         releaseNotes: t.releaseNotes || "",
         mandatory: !!t.mandatory,
@@ -888,11 +890,13 @@
       ["fileName", "字符串", "安装包文件名"],
       ["size", "字符串", "安装包大小"],
       ["sha256", "字符串", "安装包 SHA-256 校验值，留空表示暂未提供"],
-      ["downloadUrl", "URL", "安装包下载地址"],
+      ["downloadUrl", "URL", "当前版本安装包的 GitHub Releases 直链"],
+      ["checkUrl", "URL", "该工具单独的更新检查接口地址"],
+      ["latestDownloadUrl", "URL", "固定不变的最新版下载地址，访问后自动跳转到当前最新安装包"],
       ["releasePage", "URL", "版本发布页面地址"],
       ["releaseNotes", "字符串", "该版本更新说明"],
       ["mandatory", "布尔值", "是否强制更新"],
-      ["fileReady", "布尔值", "安装包是否已实际上传到本站 downloads/ 目录；false 时客户端应忽略下载"]
+      ["fileReady", "布尔值", "安装包是否已上传；false 时客户端应忽略下载"]
     ];
     const endpoint = (method, url, desc, label) =>
       '<div class="api-endpoint">' +
@@ -910,15 +914,17 @@
           '<h2 class="faq-title" style="margin-top:0">接口地址</h2>' +
           endpoint("GET", "/api/update.json", "返回全部工具的最新版本清单，适合一次拉取后按 id 查找。", allApi) +
           endpoint("GET", "/api/update/<id>.json", "返回单个工具的更新信息，例如 /api/update/hashverify.json。", baseUrl + "/api/update/hashverify.json") +
+          endpoint("GET", "/api/download/<id>", "固定不变的最新版下载地址，打开后自动拉取当前最新安装包；可直接写进软件或快捷方式，例如 /api/download/hashverify。", baseUrl + "/api/download/hashverify") +
           '<p class="api-note">' + icon("info", 15) + " 静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。</p>" +
         "</div>" +
         '<div class="api-section">' +
-          '<h2 class="faq-title">检查更新的流程</h2>' +
+          '<h2 class="faq-title">检查更新并拉取最新安装包</h2>' +
           '<ol class="guide-steps">' +
-            '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>请求清单</h3><p>GET <code>/api/update.json</code>，解析 JSON，找到与软件 <code>id</code> 一致的条目。</p></div></li>' +
-            '<li class="guide-step"><span class="guide-step-num">2</span><div><h3>比较版本</h3><p>把服务器 <code>versionCode</code> 与本地版本比较；服务器更大则提示更新，<code>mandatory</code> 为 true 时强制更新。</p></div></li>' +
-            '<li class="guide-step"><span class="guide-step-num">3</span><div><h3>下载并校验</h3><p>读取 <code>downloadUrl</code> 下载安装包；若 <code>sha256</code> 非空，先计算文件哈希比对一致后再安装。</p></div></li>' +
+            '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>请求清单</h3><p>GET <code>/api/update.json</code>（或单个工具的 <code>/api/update/&lt;id&gt;.json</code>），解析 JSON，找到与软件 <code>id</code> 一致的条目。</p></div></li>' +
+            '<li class="guide-step"><span class="guide-step-num">2</span><div><h3>比较版本</h3><p>把服务器 <code>versionCode</code> 与本地版本比较；服务器更大则提示更新，<code>mandatory</code> 为 true 时强制更新。先看 <code>fileReady</code> 为 true 才继续。</p></div></li>' +
+            '<li class="guide-step"><span class="guide-step-num">3</span><div><h3>拉取最新安装包</h3><p>直接用 <code>latestDownloadUrl</code>（固定地址，永远指向最新版）或当次返回的 <code>downloadUrl</code> 下载；若 <code>sha256</code> 非空，先计算文件哈希比对一致后再安装。</p></div></li>' +
           "</ol>" +
+          '<p class="api-note">' + icon("info", 15) + " 所有安装包均托管在本仓库的 <strong>GitHub Releases</strong>（单附件上限 2 GiB），下载走官方 CDN；站点只保存版本信息，不受 Pages 100 MB 文件上限影响。</p>" +
         "</div>" +
         '<div class="api-section">' +
           '<h2 class="faq-title">响应示例</h2>' +
@@ -933,14 +939,16 @@
         '<div class="api-section" style="padding-bottom:64px">' +
           '<h2 class="faq-title">客户端接入示例</h2>' +
           '<pre class="code-block api-code"><code>' + escapeHtml(
-            "// C++（libcurl）：启动时检查是否有新版本\n" +
-            "auto res = curl_easy_perform(curl); // GET https://tangyuan-wan.github.io/api/update.json\n" +
-            "// 解析 JSON，找到 id == \"hashverify\" 的条目\n" +
-            "// if (remote.versionCode > localVersionCode) {\n" +
-            "//     showUpdateDialog(remote.version, remote.releaseNotes, remote.downloadUrl);\n" +
+            "// C++（libcurl）：启动时检查是否有新版本并拉取最新安装包\n" +
+            "// GET https://tangyuan-wan.github.io/api/update/hashverify.json\n" +
+            "// 解析 JSON：remote.versionCode / remote.fileReady / remote.downloadUrl / remote.sha256\n" +
+            "// if (remote.fileReady && remote.versionCode > localVersionCode) {\n" +
+            "//     download(remote.downloadUrl);   // 或固定地址 /api/download/hashverify\n" +
+            "//     if (remote.sha256) verifySha256(file, remote.sha256);\n" +
+            "//     showUpdateDialog(remote.version, remote.releaseNotes);\n" +
             "// }"
           ) + "</code></pre>" +
-          '<p class="api-note">' + icon("info", 15) + " 安装包直接托管在本站 <code>downloads/</code> 目录，不依赖其他仓库。发布时运行 <code>node scripts/publish-package.js --file &lt;安装包路径&gt; --id &lt;工具id&gt; --version &lt;版本号&gt; --upload</code>，会自动上传文件、计算 SHA-256 并同步刷新页面与 API。</p>" +
+          '<p class="api-note">' + icon("info", 15) + " 安装包托管在本仓库的 GitHub Releases（单附件上限 2 GiB）。发布新版：在 Releases 上传附件 → 打开管理后台 <code>/admin.html</code> 填写下载链接与版本 → 保存后自动同步本页所有更新接口。</p>" +
         "</div>" +
       "</div>"
     );
