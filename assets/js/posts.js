@@ -6,8 +6,8 @@
 window.SITE = {
   /* ★ 站点身份：改 githubUsername / author / email 即可，其余自动派生 */
   title: "汤圆的日常",
-  subtitle: "哔哩哔哩动态 · 工具下载",
-  description: "汤圆的日常：自动同步我在哔哩哔哩发布的动态，也提供自己写的工具安装包、使用说明与软件更新接口。",
+  subtitle: "日常记录 · 工具下载",
+  description: "汤圆的日常：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。",
   author: "tangyuan-wan",
   githubUsername: "tangyuan-wan",      // GitHub 用户名，决定主页、仓库与站点地址
   customDomain: "",                    // 绑定自定义域名时填写，如 "blog.example.com"
@@ -15,8 +15,8 @@ window.SITE = {
   since: 2026,
   bilibiliUid: "1439138297",           // ★ B 站 UID（空间地址 space.bilibili.com/<UID> 里的数字）：日常从该账号的哔哩哔哩动态同步
   notice: "安装包由本站直接托管，无广告、无捆绑；下载页附带 SHA-256 校验值与按功能分区的使用说明。",
-  about: "你好，我是汤圆（tangyuan-wan）。这里是我的日常站点，不发代码教程。\n\n「日常」里的内容自动同步自我的哔哩哔哩动态（UID 1439138297）：我发布的每条公开动态——视频、图文、转发——都会出现在这里，配图和封面一并保留，点一下就能看到原动态。\n\n另外，这里也放着自己写的几个工具：简读屋（本地多格式阅读器）、橙橘工具箱（Slint + C++ 桌面工具集）、Goptic（油价与调价信息）、橙橘哈希校验与 M3U8 转 MP4 转换器，提供安装包、使用说明和可供软件自动拉取版本的更新接口。\n\n站点由纯 HTML / CSS / JavaScript 构建，托管在 GitHub Pages，没有构建步骤，也没有跟踪脚本。",
-  skills: ["日常记录", "哔哩哔哩动态同步", "C++20", "Slint", "Windows 桌面", "Android", "HarmonyOS", "GitHub Pages"]
+  about: "你好，我是汤圆（tangyuan-wan）。这里是我的日常站点。\n\n「日常」记录我平时发布的动态：视频、图文、转发都会自动收进来，配图和封面一并保留，点一下就能看到原动态。\n\n另外，这里也放着自己写的小工具：简读屋（本地多格式阅读器）、橙橘工具箱（桌面工具集）、Goptic（油价与调价信息）、橙橘哈希校验与 M3U8 转 MP4 转换器，提供安装包、使用说明和自动更新接口。\n\n站点托管在 GitHub Pages，没有构建步骤，也没有跟踪脚本。",
+  skills: ["日常记录", "工具分享", "桌面软件", "Android", "HarmonyOS", "GitHub Pages"]
 };
 
 /* 自动派生，无需手动修改；订阅文件、页面与 API 共用同一份配置 */
