@@ -1,23 +1,23 @@
-/* 管理后台：邮箱验证码登录 → 管理员校验 → 编辑安装包与鸿蒙邀测信息 */
+/* 管理后台：GitHub 仓库即后端 —— 用 GitHub 令牌登录，数据直接读写仓库里的 assets/data/tools.json */
 (function () {
   "use strict";
 
-  var cloud = window.SiteCloud && window.SiteCloud.cloud;
+  var DEFAULT_REPO = "tangyuan-wan/tangyuan-wan.github.io";
+  var DATA_PATH = "assets/data/tools.json";
+  var STORE_KEY = "tangyuan_gh_admin";
+
   var main = document.getElementById("admMain");
   var toastEl = document.getElementById("admToast");
   var logoutBtn = document.getElementById("admLogout");
 
   var state = {
-    session: null,
-    isAdmin: false,
+    repo: DEFAULT_REPO,
+    branch: "main",
+    token: "",
     rows: [],
     activeId: null,
-    pendingOtp: null,
-    busy: false,
-    settings: { repo: "tangyuan-wan/tangyuan-wan.github.io", branch: "main", token: "" }
+    fileSha: null
   };
-
-  var DEFAULT_REPO = "tangyuan-wan/tangyuan-wan.github.io";
 
   /* ---------- 小工具 ---------- */
   function esc(v) {
@@ -45,7 +45,55 @@
     return String(Math.round((n / 1048576) * 10) / 10);
   }
 
-  /* 站点默认数据 → 云端行（首次初始化用） */
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (obj && obj.token) {
+        state.repo = obj.repo || DEFAULT_REPO;
+        state.branch = obj.branch || "main";
+        state.token = obj.token;
+      }
+    } catch (e) { /* 忽略本地存储异常 */ }
+  }
+  function saveStore() {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ repo: state.repo, branch: state.branch, token: state.token }));
+  }
+  function clearStore() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function ghApi(path) {
+    return "https://api.github.com/repos/" + state.repo + (path || "");
+  }
+  function ghHeaders() {
+    return {
+      "Authorization": "Bearer " + state.token,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+  }
+  function dataApi() {
+    return ghApi("/contents/" + DATA_PATH) + "?ref=" + encodeURIComponent(state.branch);
+  }
+
+  function b64Utf8(text) {
+    var bytes = new TextEncoder().encode(text);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function decodeB64Utf8(b64) {
+    var bin = atob(String(b64 || "").replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /* 站点默认数据 → 数据文件（首次初始化用） */
   function seedFromLocal() {
     var tools = Array.isArray(window.TOOLS) ? window.TOOLS : [];
     return tools.map(function (t, i) {
@@ -79,146 +127,113 @@
     main.innerHTML =
       '<section class="adm-card adm-login">' +
         "<h1>管理员登录</h1>" +
-        '<p class="adm-hint">用邮箱验证码登录。第一个登录的账号会自动成为管理员，之后只有该账号能修改站点内容。</p>' +
+        '<p class="adm-hint">本站后端就是 GitHub 仓库：数据保存在仓库的 <code>' + DATA_PATH + '</code>，保存即直接提交到仓库。用对这个仓库有写入权限的 Fine-grained PAT（Personal Access Token，只需勾选 Contents 读写）登录。</p>' +
         '<form id="admLoginForm" novalidate>' +
-          '<label class="adm-field"><span>管理员邮箱</span>' +
-            '<input id="admEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>' +
-          '<div class="adm-row">' +
-            '<label class="adm-field"><span>邮箱验证码</span>' +
-              '<input id="admCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位数字"></label>' +
-            '<button class="adm-btn adm-btn-ghost" id="admSend" type="button">获取验证码</button>' +
-          "</div>" +
+          '<label class="adm-field"><span>GitHub 仓库</span>' +
+            '<input id="admRepo" type="text" value="' + esc(state.repo || DEFAULT_REPO) + '" placeholder="用户名/仓库名"></label>' +
+          '<label class="adm-field span-2"><span>GitHub 访问令牌（Fine-grained PAT）</span>' +
+            '<input id="admToken" type="password" autocomplete="off" placeholder="粘贴令牌，例如 github_pat_…"></label>' +
           '<p class="adm-err' + (ok ? " adm-ok" : "") + '" id="admErr">' + esc(message || "") + "</p>" +
-          '<button class="adm-btn adm-btn-block" id="admLoginBtn" type="submit">登录 / 注册</button>' +
+          '<button class="adm-btn adm-btn-block" id="admLoginBtn" type="submit">登录</button>' +
         "</form>" +
+        '<p class="adm-hint" style="margin-top:12px">令牌只保存在本浏览器里，不会提交到仓库或发送给其他人。</p>' +
       "</section>";
-
-    var emailEl = document.getElementById("admEmail");
-    var codeEl = document.getElementById("admCode");
-    var sendBtn = document.getElementById("admSend");
-    var errEl = document.getElementById("admErr");
-
-    sendBtn.addEventListener("click", async function () {
-      var email = (emailEl.value || "").trim();
-      errEl.classList.remove("adm-ok");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errEl.textContent = "请输入正确的邮箱地址";
-        return;
-      }
-      sendBtn.disabled = true;
-      sendBtn.textContent = "发送中…";
-      try {
-        var sent = await cloud.auth.sendOtp({ email: email });
-        if (sent.error) throw sent.error;
-        state.pendingOtp = {
-          email: email,
-          verificationId: sent.data.verificationId,
-          isExistingUser: sent.data.isExistingUser
-        };
-        errEl.textContent = "验证码已发送，请查收邮件";
-        errEl.classList.add("adm-ok");
-        sendBtn.textContent = "重新发送";
-        codeEl.focus();
-      } catch (e) {
-        errEl.textContent = (e && e.message) || "验证码发送失败，请稍后再试";
-        sendBtn.textContent = "获取验证码";
-      } finally {
-        sendBtn.disabled = false;
-      }
-    });
 
     document.getElementById("admLoginForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
-      var email = (emailEl.value || "").trim();
-      var code = (codeEl.value || "").trim();
-      var pending = state.pendingOtp;
+      var repo = (document.getElementById("admRepo").value || "").trim() || DEFAULT_REPO;
+      var token = (document.getElementById("admToken").value || "").trim();
+      var errEl = document.getElementById("admErr");
       errEl.classList.remove("adm-ok");
-      if (!pending || pending.email !== email) {
-        errEl.textContent = "请先获取当前邮箱的验证码";
-        return;
-      }
-      if (!code) {
-        errEl.textContent = "请输入邮箱验证码";
-        return;
-      }
+      if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) { errEl.textContent = "仓库格式应为 用户名/仓库名"; return; }
+      if (!token) { errEl.textContent = "请粘贴 GitHub 访问令牌"; return; }
       var btn = document.getElementById("admLoginBtn");
       btn.disabled = true;
       btn.textContent = "登录中…";
       try {
-        var done = await cloud.auth.verifyOtp({
-          email: pending.email,
-          verificationId: pending.verificationId,
-          isExistingUser: pending.isExistingUser,
-          token: code
+        var res = await fetch("https://api.github.com/repos/" + repo, {
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
         });
-        if (done.error) throw done.error;
-        state.pendingOtp = null;
-        await afterSignIn();
+        if (res.status === 401) throw new Error("令牌无效或已过期，请重新生成");
+        if (res.status === 404) throw new Error("找不到该仓库，或令牌没有勾选这个仓库");
+        if (!res.ok) throw new Error("GitHub 校验失败（HTTP " + res.status + "）");
+        var info = await res.json();
+        var perms = info.permissions || {};
+        if (!perms.push) throw new Error("这个令牌没有该仓库的写入权限，请勾选 Contents: Read and write");
+        state.repo = repo;
+        state.branch = "main";
+        state.token = token;
+        saveStore();
+        await loadRows();
       } catch (e) {
-        errEl.textContent = (e && e.message) || "登录失败，请检查验证码";
+        errEl.textContent = (e && e.message) || "登录失败，请检查令牌";
         btn.disabled = false;
-        btn.textContent = "登录 / 注册";
+        btn.textContent = "登录";
       }
     });
   }
 
-  function renderNotAdmin() {
-    main.innerHTML =
-      '<section class="adm-card adm-login">' +
-        "<h1>没有管理权限</h1>" +
-        '<p class="adm-hint">当前账号不是管理员。管理员名额已被首个登录的账号占用；如需更换，请先在云数据库里清空 site_admins 表再重新登录。</p>' +
-        '<button class="adm-btn adm-btn-block" id="admSwitch" type="button">退出并换一个账号</button>' +
-      "</section>";
-    document.getElementById("admSwitch").addEventListener("click", signOut);
-  }
-
-  async function afterSignIn() {
-    var res = await cloud.database.rpc("wb_claim_admin", { p_name: "" });
-    if (res.error) {
-      toast("管理员校验失败：" + (res.error.message || "请稍后再试"));
-      renderNotAdmin();
-      return;
-    }
-    state.isAdmin = res.data === true;
-    if (!state.isAdmin) {
-      logoutBtn.hidden = false;
-      renderNotAdmin();
-      return;
-    }
-    logoutBtn.hidden = false;
-    await loadSettings();
-    await loadRows();
-  }
-
   async function signOut() {
-    try { await cloud.auth.signOut(); } catch (e) { /* ignore */ }
-    state.session = null;
-    state.isAdmin = false;
+    clearStore();
+    state.token = "";
     state.rows = [];
     state.activeId = null;
+    state.fileSha = null;
     logoutBtn.hidden = true;
     renderLogin();
   }
 
-  /* ---------- 数据 ---------- */
+  /* ---------- 数据：直接读写仓库里的 tools.json ---------- */
   async function loadRows() {
-    main.innerHTML = '<div class="adm-loading">正在读取云端数据…</div>';
-    var res = await cloud.database.from("site_tools").select("*").order("sort", { ascending: true });
-    if (res.error) {
-      main.innerHTML = '<section class="adm-card adm-login"><h1>读取失败</h1><p class="adm-hint">' +
-        esc(res.error.message || "请稍后重试") + '</p><button class="adm-btn adm-btn-block" id="admRetry" type="button">重试</button></section>';
-      var retry = document.getElementById("admRetry");
-      if (retry) retry.addEventListener("click", loadRows);
+    main.innerHTML = '<div class="adm-loading">正在读取仓库数据…</div>';
+    var res;
+    try {
+      res = await fetch(dataApi(), { headers: ghHeaders() });
+    } catch (e) {
+      main.innerHTML = '<section class="adm-card adm-login"><h1>读取失败</h1><p class="adm-hint">网络错误，请稍后重试。</p><button class="adm-btn adm-btn-block" id="admRetry" type="button">重试</button></section>';
+      var r0 = document.getElementById("admRetry");
+      if (r0) r0.addEventListener("click", loadRows);
       return;
     }
-    state.rows = res.data || [];
-    if (!state.rows.length) {
-      var seeds = seedFromLocal();
-      if (seeds.length) {
-        var up = await cloud.database.from("site_tools").upsert(seeds, { onConflict: "id" }).select();
-        if (!up.error && up.data) state.rows = up.data.slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
-      }
+    if (res.status === 401 || res.status === 403) {
+      clearStore();
+      state.token = "";
+      logoutBtn.hidden = true;
+      renderLogin("令牌已失效或没有写入权限，请重新登录");
+      return;
     }
+    if (res.status === 404) {
+      /* 数据文件还不存在：用站点默认数据初始化 */
+      state.rows = seedFromLocal();
+      state.fileSha = null;
+      var ok = await commitData("初始化站点数据文件 " + DATA_PATH);
+      if (!ok) {
+        main.innerHTML = '<section class="adm-card adm-login"><h1>初始化失败</h1><p class="adm-hint">无法创建 ' + esc(DATA_PATH) + '，请确认令牌有 Contents 写入权限。</p><button class="adm-btn adm-btn-block" id="admRetry" type="button">重试</button></section>';
+        var r1 = document.getElementById("admRetry");
+        if (r1) r1.addEventListener("click", loadRows);
+        return;
+      }
+      toast("已创建数据文件并提交到仓库");
+    } else if (res.ok) {
+      var meta = await res.json();
+      state.fileSha = meta.sha || null;
+      var text = meta.content ? decodeB64Utf8(meta.content) : "[]";
+      try {
+        var parsed = JSON.parse(text);
+        state.rows = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        main.innerHTML = '<section class="adm-card adm-login"><h1>数据文件格式错误</h1><p class="adm-hint">' + esc(DATA_PATH) + ' 不是合法的 JSON 数组，请先在仓库里修复它。</p></section>';
+        return;
+      }
+    } else {
+      main.innerHTML = '<section class="adm-card adm-login"><h1>读取失败</h1><p class="adm-hint">GitHub 返回 HTTP ' + res.status + '，请稍后重试。</p><button class="adm-btn adm-btn-block" id="admRetry" type="button">重试</button></section>';
+      var r2 = document.getElementById("admRetry");
+      if (r2) r2.addEventListener("click", loadRows);
+      return;
+    }
+
+    logoutBtn.hidden = false;
+    state.rows.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
     if (!state.activeId || !findRow(state.activeId)) {
       state.activeId = state.rows.length ? state.rows[0].id : null;
     }
@@ -230,146 +245,40 @@
     return null;
   }
 
-  /* ---------- 同步到 GitHub Pages：把云端数据写成静态快照 ---------- */
-  async function loadSettings() {
-    try {
-      var res = await cloud.database.from("site_settings").select("key, value");
-      if (res.error) return;
-      (res.data || []).forEach(function (row) {
-        if (row.key === "github_repo" && row.value) state.settings.repo = row.value;
-        if (row.key === "github_branch" && row.value) state.settings.branch = row.value;
-        if (row.key === "github_token" && row.value) state.settings.token = row.value;
-      });
-    } catch (e) { /* 读不到设置就用默认值 */ }
-  }
-
-  async function saveSettings() {
-    var repo = (document.getElementById("s_repo").value || "").trim() || DEFAULT_REPO;
-    var branch = (document.getElementById("s_branch").value || "").trim() || "main";
-    var tokenInput = document.getElementById("s_token");
-    var token = (tokenInput.value || "").trim() || state.settings.token;
-    if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) { toast("仓库格式应为 用户名/仓库名"); return; }
-    var msgEl = document.getElementById("s_msg");
-    msgEl.textContent = "保存中…";
-    var payload = [
-      { key: "github_repo", value: repo },
-      { key: "github_branch", value: branch },
-      { key: "github_token", value: token }
-    ];
-    var res = await cloud.database.from("site_settings").upsert(payload, { onConflict: "key" }).select();
-    if (res.error || !res.data || !res.data.length) {
-      msgEl.textContent = "设置保存失败：" + ((res.error && res.error.message) || "没有写入权限");
-      return;
-    }
-    state.settings = { repo: repo, branch: branch, token: token };
-    tokenInput.value = "";
-    tokenInput.placeholder = token ? "已保存（留空表示不修改）" : "粘贴 Fine-grained PAT";
-    msgEl.textContent = "设置已保存";
-    toast("同步设置已保存");
-  }
-
-  function b64Utf8(text) {
-    var bytes = new TextEncoder().encode(text);
-    var bin = "";
-    for (var i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    }
-    return btoa(bin);
-  }
-
-  function snapshotRow(r) {
-    return {
-      id: r.id, name: r.name || "", version: r.version || "", platform: r.platform || "",
-      summary: r.summary || "", notes: r.notes || "",
-      download_url: r.download_url || "", file_name: r.file_name || "",
-      file_size: r.file_size || 0, sha256: r.sha256 || "", file_ready: !!r.file_ready,
-      published_at: r.published_at || "", sort: r.sort || 0,
-      beta_enabled: !!r.beta_enabled, beta_label: r.beta_label || "申请鸿蒙邀测",
-      beta_url: r.beta_url || "", beta_note: r.beta_note || "",
-      beta_deadline: r.beta_deadline || "", beta_group: r.beta_group || ""
+  async function commitData(message) {
+    var payload = {
+      message: message,
+      content: b64Utf8(JSON.stringify(state.rows, null, 2) + "\n"),
+      branch: state.branch
     };
-  }
-
-  async function pushToGithub() {
-    var cfg = state.settings;
-    if (!cfg.token) return { ok: false, msg: "尚未填写 GitHub 访问令牌，无法同步到 GitHub Pages" };
-    if (!cfg.repo) return { ok: false, msg: "尚未填写 GitHub 仓库" };
-    var body = "/* 由管理后台自动生成：后台保存的工具与鸿蒙邀测信息 */\n" +
-      "window.CLOUD_TOOLS = " + JSON.stringify(state.rows.map(snapshotRow), null, 2) + ";\n";
-    var api = "https://api.github.com/repos/" + cfg.repo + "/contents/assets/js/cloud-data.js";
-    var headers = {
-      "Authorization": "Bearer " + cfg.token,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    };
+    if (state.fileSha) payload.sha = state.fileSha;
     try {
-      var sha = null;
-      var head = await fetch(api + "?ref=" + encodeURIComponent(cfg.branch) + "&t=" + Date.now(), { headers: headers });
-      if (head.ok) {
-        var meta = await head.json();
-        sha = meta.sha || null;
-      } else if (head.status !== 404) {
-        if (head.status === 401 || head.status === 403) return { ok: false, msg: "GitHub 令牌无效或没有该仓库的写入权限" };
-        return { ok: false, msg: "读取仓库文件失败（HTTP " + head.status + "）" };
-      }
-      var put = await fetch(api, {
+      var res = await fetch(ghApi("/contents/" + DATA_PATH), {
         method: "PUT",
-        headers: headers,
-        body: JSON.stringify({
-          message: "更新站点数据（管理后台）",
-          content: b64Utf8(body),
-          branch: cfg.branch,
-          sha: sha || undefined
-        })
+        headers: ghHeaders(),
+        body: JSON.stringify(payload)
       });
-      if (!put.ok) {
-        var detail = "";
-        try { detail = (await put.json()).message || ""; } catch (e) { /* ignore */ }
-        return { ok: false, msg: "写入 GitHub 失败（HTTP " + put.status + "）" + (detail ? "：" + detail : "") };
+      if (res.status === 401 || res.status === 403) {
+        toast("令牌失效或没有写入权限，请重新登录");
+        clearStore();
+        state.token = "";
+        logoutBtn.hidden = true;
+        renderLogin("令牌已失效，请重新登录");
+        return false;
       }
-      return { ok: true, msg: "已同步到 GitHub Pages，约 1 分钟后生效" };
+      if (!res.ok) {
+        var detail = "";
+        try { detail = (await res.json()).message || ""; } catch (e) { /* ignore */ }
+        toast("提交 GitHub 失败（HTTP " + res.status + "）" + (detail ? "：" + detail : ""));
+        return false;
+      }
+      var data = await res.json();
+      if (data && data.content && data.content.sha) state.fileSha = data.content.sha;
+      return true;
     } catch (e) {
-      return { ok: false, msg: "网络错误，同步到 GitHub 失败" };
+      toast("网络错误，提交 GitHub 失败");
+      return false;
     }
-  }
-
-  function renderSyncCard() {
-    var hasToken = !!state.settings.token;
-    return (
-      '<section class="adm-card" id="admSync" style="margin-bottom:18px">' +
-        '<div class="adm-title-row"><h2>同步到 GitHub Pages</h2>' +
-          '<span class="adm-save-state" id="syncBadge">' + (hasToken ? "已配置令牌" : "未配置令牌") + "</span></div>" +
-        '<p class="adm-sub">保存工具信息后，会自动写入 GitHub 仓库的 <code>assets/js/cloud-data.js</code>，GitHub Pages 主站约 1 分钟后显示最新内容。</p>' +
-        '<div class="adm-grid">' +
-          '<label class="adm-field"><span>GitHub 仓库</span>' +
-            '<input id="s_repo" type="text" value="' + esc(state.settings.repo) + '" placeholder="用户名/仓库名"></label>' +
-          '<label class="adm-field"><span>分支</span>' +
-            '<input id="s_branch" type="text" value="' + esc(state.settings.branch) + '"></label>' +
-          '<label class="adm-field span-2"><span>GitHub 访问令牌（Fine-grained PAT，只勾选该仓库的 Contents 读写）</span>' +
-            '<input id="s_token" type="password" autocomplete="off" placeholder="' + (hasToken ? "已保存（留空表示不修改）" : "粘贴令牌，例如 github_pat_…") + '"></label>' +
-        "</div>" +
-        '<div class="adm-actions-bar">' +
-          '<button class="adm-btn adm-btn-ghost" id="s_save" type="button">保存同步设置</button>' +
-          '<button class="adm-btn" id="s_push" type="button">立即同步到站点</button>' +
-          '<span class="adm-save-state" id="s_msg"></span>' +
-        "</div>" +
-      "</section>"
-    );
-  }
-
-  function bindSyncCard() {
-    var saveBtn = document.getElementById("s_save");
-    var pushBtn = document.getElementById("s_push");
-    if (saveBtn) saveBtn.addEventListener("click", saveSettings);
-    if (pushBtn) pushBtn.addEventListener("click", async function () {
-      var msgEl = document.getElementById("s_msg");
-      msgEl.textContent = "正在同步…";
-      pushBtn.disabled = true;
-      var r = await pushToGithub();
-      pushBtn.disabled = false;
-      msgEl.textContent = r.msg;
-      toast(r.msg);
-    });
   }
 
   /* ---------- 后台主界面 ---------- */
@@ -384,7 +293,10 @@
 
     main.innerHTML =
       (banner ? banner : "") +
-      renderSyncCard() +
+      '<div class="adm-title-row" style="margin:0 0 14px">' +
+        '<span class="adm-sub" style="margin:0">后端：GitHub 仓库 <code>' + esc(state.repo) + '</code> · 数据文件 <code>' + DATA_PATH + '</code>（保存即提交，约 1 分钟后站点生效）</span>' +
+        '<span class="adm-save-state" id="admSaveState"></span>' +
+      "</div>" +
       '<div class="adm-workspace">' +
         '<aside class="adm-aside">' +
           '<div class="adm-card" style="padding:12px">' +
@@ -403,7 +315,6 @@
     });
     var addBtn = document.getElementById("admAddTool");
     if (addBtn) addBtn.addEventListener("click", addTool);
-    bindSyncCard();
     renderEditor();
   }
 
@@ -412,7 +323,7 @@
     if (!box) return;
     var row = state.activeId ? findRow(state.activeId) : null;
     if (!row) {
-      box.innerHTML = '<p class="adm-hint" style="margin:0">还没有工具条目。点左侧「＋ 新增工具」或刷新页面从站点默认数据初始化。</p>';
+      box.innerHTML = '<p class="adm-hint" style="margin:0">还没有工具条目。点左侧「＋ 新增工具」添加。</p>';
       return;
     }
     var isNew = !!row.__new;
@@ -421,7 +332,7 @@
         "<h2>" + esc(row.name || "未命名工具") + "</h2>" +
         '<button class="adm-btn adm-btn-warn" id="admDelete" type="button">删除条目</button>' +
       "</div>" +
-      '<p class="adm-sub">留空的项会沿用站点默认文案；保存后访客刷新页面即可看到最新内容。</p>' +
+      '<p class="adm-sub">留空的项会沿用站点默认文案；保存后会直接提交到 GitHub 仓库，站点约 1 分钟后更新。</p>' +
       '<div class="adm-grid">' +
         '<label class="adm-field"><span>工具标识（英文，新建后不建议修改）</span>' +
           '<input id="f_id" type="text" value="' + esc(row.id) + '"' + (isNew ? "" : " readonly") + '></label>' +
@@ -470,14 +381,13 @@
       "</div>" +
 
       '<div class="adm-actions-bar">' +
-        '<button class="adm-btn" id="admSave" type="button">保存修改</button>' +
+        '<button class="adm-btn" id="admSave" type="button">保存并提交到 GitHub</button>' +
         '<button class="adm-btn adm-btn-ghost" id="admReload" type="button">放弃改动</button>' +
-        '<span class="adm-save-state" id="admSaveState"></span>' +
       "</div>";
 
     document.getElementById("admSave").addEventListener("click", saveActive);
     document.getElementById("admReload").addEventListener("click", function () {
-      loadRows().then(function () { toast("已恢复为云端当前内容"); });
+      loadRows().then(function () { toast("已恢复为仓库当前内容"); });
     });
     document.getElementById("admDelete").addEventListener("click", deleteActive);
   }
@@ -524,52 +434,30 @@
     var btn = document.getElementById("admSave");
     var stateEl = document.getElementById("admSaveState");
     btn.disabled = true;
-    stateEl.textContent = "保存中…";
-    try {
-      var res = await cloud.database.from("site_tools").upsert(payload, { onConflict: "id" }).select();
-      if (res.error) throw res.error;
-      var saved = res.data && res.data[0];
-      if (!saved) {
-        stateEl.textContent = "没有写入成功：当前账号可能没有管理权限";
-        toast("保存失败：没有写入权限");
-        return;
-      }
-      var idx = state.rows.findIndex(function (r) { return r.id === row.id; });
-      if (payload.id !== row.id && idx >= 0) state.rows.splice(idx, 1);
-      if (idx >= 0) state.rows[idx] = saved; else state.rows.push(saved);
-      state.rows.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
-      state.activeId = saved.id;
-      renderAdmin();
-      toast("已保存到云端");
-      if (state.settings.token) {
-        var syncMsg = document.getElementById("s_msg");
-        if (syncMsg) syncMsg.textContent = "正在同步到 GitHub Pages…";
-        var pushed = await pushToGithub();
-        var el2 = document.getElementById("s_msg");
-        if (el2) el2.textContent = pushed.msg;
-        toast(pushed.msg);
-      } else {
-        var el3 = document.getElementById("s_msg");
-        if (el3) el3.textContent = "已保存到云端；还没有配置 GitHub 令牌，GitHub Pages 主站暂未更新";
-      }
-    } catch (e) {
-      stateEl.textContent = "保存失败：" + ((e && e.message) || "请稍后再试");
-      toast("保存失败，请稍后再试");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    if (stateEl) stateEl.textContent = "正在提交到 GitHub…";
+    var idx = state.rows.findIndex(function (r) { return r.id === row.id; });
+    if (payload.id !== row.id && idx >= 0) state.rows.splice(idx, 1);
+    if (idx >= 0) state.rows[idx] = payload; else state.rows.push(payload);
+    state.rows.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
+    state.activeId = payload.id;
+    var ok = await commitData("后台更新工具信息：" + payload.id);
+    btn.disabled = false;
+    if (!ok) return;
+    if (stateEl) stateEl.textContent = "已提交，约 1 分钟后生效";
+    renderAdmin();
+    toast("已提交到 GitHub，站点约 1 分钟后更新");
   }
 
   async function deleteActive() {
     var row = findRow(state.activeId);
     if (!row) return;
-    if (!window.confirm("确定删除「" + (row.name || row.id) + "」吗？删除后访客将不再看到这条工具的云端数据。")) return;
-    var res = await cloud.database.from("site_tools").delete().eq("id", row.id).select();
-    if (res.error) { toast("删除失败：" + (res.error.message || "请稍后再试")); return; }
+    if (!window.confirm("确定删除「" + (row.name || row.id) + "」吗？保存后会从站点上移除这条工具的云端数据。")) return;
     state.rows = state.rows.filter(function (r) { return r.id !== row.id; });
     state.activeId = state.rows.length ? state.rows[0].id : null;
+    var ok = await commitData("后台删除工具：" + row.id);
+    if (!ok) return;
     renderAdmin();
-    toast("已删除");
+    toast("已删除并提交到 GitHub");
   }
 
   function addTool() {
@@ -589,22 +477,14 @@
   }
 
   /* ---------- 启动 ---------- */
-  async function boot() {
-    if (!cloud) {
-      main.innerHTML = '<section class="adm-card adm-login"><h1>云服务未就绪</h1>' +
-        '<p class="adm-hint">请检查网络后刷新页面；如果仍然如此，说明云服务 SDK 没有加载成功。</p></section>';
-      return;
-    }
+  function boot() {
     logoutBtn.addEventListener("click", signOut);
-    main.innerHTML = '<div class="adm-loading">正在检查登录状态…</div>';
-    try {
-      var s = await cloud.auth.getSession();
-      state.session = (s && s.data) || null;
-    } catch (e) {
-      state.session = null;
+    loadStore();
+    if (state.token) {
+      loadRows();
+    } else {
+      renderLogin();
     }
-    if (state.session) await afterSignIn();
-    else renderLogin();
   }
 
   boot();
