@@ -29,9 +29,10 @@
 ├── sitemap.xml             # 站点地图（脚本生成）
 ├── robots.txt              # 爬虫规则（脚本生成）
 ├── api/
-│   ├── update.json         # ★ 软件更新总清单（脚本生成）
-│   └── update/<id>.json    # ★ 单个工具的更新信息（脚本生成）
-├── downloads/              # ★ 安装包直接放这里，由本站托管（不关联其他仓库）
+│   ├── update.json         # ★ 软件更新总清单（后台/脚本生成）
+│   ├── update/<id>.json    # ★ 单个工具的更新信息（后台/脚本生成）
+│   └── download/<id>/index.html  # ★ 固定「拉取最新安装包」跳转页
+├── downloads/              # 安装包托管说明（实际附件在 GitHub Releases）
 ├── assets/
 │   ├── images/xianjing-bg.jpg   # 山水仙境背景图
 │   ├── css/style.css       # 全部样式与配色变量
@@ -77,12 +78,13 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 
 删除任务：`schtasks /Delete /TN "B站动态日常同步" /F`。也可以把 `node scripts/sync-bilibili.js --upload` 交给其他定时工具（如 start 脚本、计划任务、CI）。
 
-## 软件更新 API
+## 软件更新 API（检查更新 + 拉取最新安装包）
 
-桌面软件启动时请求：
+所有安装包统一托管在本仓库的 **GitHub Releases**（单附件上限 2 GiB），更新接口提供三个固定地址：
 
 - `GET https://tangyuan-wan.github.io/api/update.json` —— 全部工具的最新版本清单
 - `GET https://tangyuan-wan.github.io/api/update/<id>.json` —— 单个工具，例如 `/api/update/hashverify.json`
+- `GET https://tangyuan-wan.github.io/api/download/<id>` —— **固定不变的最新版下载地址**，打开后自动跳转到当前最新安装包；可直接写死在软件或快捷方式里，例如 `/api/download/hashverify`
 
 当前工具 id：`jianyue`（简读屋）、`gongjvxiang`（橙橘工具箱）、`goptic`（Goptic）、`hashverify`（橙橘哈希校验）、`zhuanhuan`（M3U8 转 MP4 转换器）。
 
@@ -103,8 +105,10 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
       "platform": "Windows 10 / 11 · 64 位",
       "fileName": "hash_verify_compare.exe",
       "size": "13.2 MB",
-      "sha256": "",
-      "downloadUrl": "https://tangyuan-wan.github.io/downloads/hash_verify_compare.exe",
+      "sha256": "a8721ce9015e8410144f202304a693ec9ef54bd0be3fd1fe4e4ba83f96ca3cc4",
+      "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/hashverify-v2.0.0/hash_verify_compare.exe",
+      "checkUrl": "https://tangyuan-wan.github.io/api/update/hashverify.json",
+      "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/hashverify",
       "releasePage": "https://tangyuan-wan.github.io/#/download/hashverify",
       "releaseNotes": "V2.0：四算法并行、防伪校验图、图与文件比对、命令行模式。",
       "mandatory": false,
@@ -116,40 +120,23 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 
 客户端检查更新的建议流程：
 
-1. 请求 `/api/update.json`，按 `id` 找到自己的条目。
-2. 比较 `versionCode`（整数，越大越新）；服务器更高时提示更新，`mandatory: true` 表示强制更新。
-3. 从 `downloadUrl` 下载安装包；若 `sha256` 非空，先校验文件哈希，一致后再执行安装。
+1. 请求 `/api/update.json` 或 `/api/update/<id>.json`，按 `id` 找到自己的条目。
+2. 先确认 `fileReady` 为 `true`，再比较 `versionCode`（整数，越大越新）；服务器更高时提示更新，`mandatory: true` 表示强制更新。
+3. 从 `downloadUrl`（当次版本直链）或 `latestDownloadUrl`（固定最新版地址）下载安装包；若 `sha256` 非空，先校验文件哈希，一致后再执行安装。
 4. 网络请求失败、JSON 解析失败或字段缺失时静默跳过，不影响软件正常启动。
 
-静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。
+静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。后台 `admin.html` 保存工具信息时会自动同步刷新 `api/update.json` 与 `api/update/<id>.json`；本地改 `posts.js` 后运行 `node scripts/generate-feeds.js` 可刷新全部派生文件。
 
-## 如何上传安装包（本站自托管，不关联其他仓库）
+## 如何上传安装包（GitHub Releases）
 
-安装包**直接放在本仓库的 `downloads/` 目录**，下载地址就是 `https://tangyuan-wan.github.io/downloads/<文件名>`。不需要建任何代码仓库，也不需要关联其他已有项目。
+所有安装包（无论大小）统一作为本仓库 Releases 的附件上传，不占用 Pages 的 100 MB 文件上限：
 
-### 方式一：一条命令发布（推荐）
+1. 打开仓库 → **Releases** → **Draft a new release**（或编辑已建好的草稿）
+2. 填标签（如 `hashverify-v2.1.0`）和标题，把安装包拖进附件框
+3. 点 **Publish release** 发布，复制附件直链：`https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/<tag>/<文件名>`
+4. 打开管理后台 `https://tangyuan-wan.github.io/admin.html`，填入下载链接、文件名、大小、SHA-256，勾选「安装包已就绪」并保存——站点、更新 API 与最新版下载地址会一起更新
 
-```bash
-cd github-blog
-node scripts/publish-package.js --file "D:\build\hash_verify_compare.exe" --id hashverify --version 2.0.0 --upload
-```
-
-这条命令会自动完成：
-
-1. 把安装包复制到 `downloads/` 并上传到线上仓库
-2. 计算真实的 `SHA-256` 和文件大小
-3. 更新 `assets/js/posts.js` 中该工具的 `version` / `versionCode` / `fileName` / `size` / `sha256` / `downloadUrl` / `updated` / `fileReady`
-4. 重新生成 `api/update.json`、`api/update/<id>.json`、`feed.xml`、`sitemap.xml`、`robots.txt` 并同步上线
-
-去掉 `--upload` 则只改本地，之后自己 `git push` 即可。可选参数：`--version-code 100`、`--notes "更新说明"`、`--mandatory`。客户端可依据 `fileReady` 判断安装包是否已真正上传；`false` 时页面显示「安装包待上传」，不会点到 404。
-
-### 方式二：网页手动上传
-
-打开 `https://github.com/tangyuan-wan/tangyuan-wan.github.io` → 进入 `downloads` 文件夹 → **Add file → Upload files** → 选择安装包 → Commit changes。然后把文件名、大小、SHA-256 填进 `assets/js/posts.js` 的 `TOOLS`，运行 `node scripts/generate-feeds.js` 推送即可。
-
-### 大小限制
-
-GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如果安装包超过 100 MB，可改用**本仓库自己的 Releases 附件**（同样不需要连接其他仓库，单文件可达 2 GB），把 `downloadUrl` 改为 `https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/<tag>/<文件名>` 即可。
+超过 2 GiB 时用分卷压缩拆成多个附件。详见 `downloads/README.md`。
 
 ## 发布新版本（改一处，全部同步）
 
@@ -179,7 +166,7 @@ GitHub Pages 单文件上限 **100 MB**，一般独立 exe / zip 都够用。如
 - `versionCode`：递增整数，如 `110`（客户端用它比较版本）
 - `updated` / `publishedAt`：发布日期
 - `fileName`、`size`、`sha256`：新安装包的文件名、大小与校验值
-- `downloadUrl` / `releasePage`：默认指向本站 `https://tangyuan-wan.github.io/downloads/<文件名>` 与下载页 `#/download/<id>`，由 `publish-package.js` 自动填写；超过 100 MB 时才改用本仓库 Releases 附件地址
+- `downloadUrl` / `releasePage`：`downloadUrl` 指向本仓库 Releases 附件直链 `https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/<tag>/<文件名>`，`releasePage` 指向下载页 `#/download/<id>`
 - `releaseNotes`：本次更新说明
 - `mandatory`：是否强制更新
 
