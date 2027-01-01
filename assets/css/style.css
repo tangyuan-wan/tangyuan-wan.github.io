@@ -104,16 +104,19 @@ main, .site-footer { position: relative; z-index: 1; }
   box-shadow: var(--shadow-card);
 }
 
-/* 顶栏 */
+/* 顶栏：悬浮磨砂胶囊 */
 .site-header {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 50;
-  background: rgba(255, 255, 255, .76);
-  border-bottom: 1px solid rgba(255, 255, 255, .72);
+  width: min(calc(var(--wrap) + 32px), calc(100% - 28px));
+  margin: 12px auto 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .8);
+  border: 1px solid rgba(255, 255, 255, .78);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 4px 20px rgba(14, 56, 52, .06);
+  box-shadow: 0 10px 30px rgba(14, 56, 52, .10), 0 2px 8px rgba(14, 56, 52, .05);
 }
 .header-inner { height: 68px; display: flex; align-items: center; gap: 32px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; }
@@ -664,7 +667,7 @@ main { flex: 1; }
 
 /* ---------- 全局悬浮音乐 ---------- */
 .music-dock {
-  position: fixed; right: 20px; bottom: 20px; z-index: 120;
+  position: fixed; right: 20px; top: 94px; z-index: 120;
   display: flex; flex-direction: column; align-items: flex-end;
   pointer-events: none;
 }
@@ -676,12 +679,12 @@ main { flex: 1; }
   border: 1px solid rgba(255, 255, 255, .85);
   box-shadow: 0 14px 36px rgba(13, 70, 62, .16), 0 2px 8px rgba(0, 0, 0, .05);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  transform-origin: 100% 100%;
+  transform-origin: 100% 0;
   transition: opacity .25s ease, transform .3s cubic-bezier(.22, .8, .28, 1);
 }
 .music-dock:not(.is-open) .music-dock-panel {
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translateY(10px) scale(.94);
+  transform: translateY(-8px) scale(.94);
   transition: opacity .2s ease, transform .25s ease, visibility 0s .25s;
 }
 .music-dock-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -798,6 +801,7 @@ main { flex: 1; }
 
 @media (max-width: 680px) {
   .wrap { padding: 0 18px; }
+  .site-header { top: 8px; margin-top: 8px; width: calc(100% - 20px); border-radius: 16px; }
   .header-inner { height: 60px; gap: 12px; }
   .brand-sub { display: none; }
   .site-nav { gap: 0; overflow-x: auto; scrollbar-width: none; }
@@ -818,6 +822,6 @@ main { flex: 1; }
   .api-table { overflow-x: auto; }
   .daily-item { flex-direction: column; gap: 8px; padding: 18px; }
   .daily-date { flex-direction: row; align-items: baseline; gap: 8px; }
-  .music-dock { right: 14px; bottom: 14px; }
+  .music-dock { right: 14px; top: 84px; }
   .music-dock-panel { width: min(282px, calc(100vw - 28px)); }
 }
