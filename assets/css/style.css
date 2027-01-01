@@ -640,6 +640,11 @@ main { flex: 1; }
 }
 .daily-deck-card * { -webkit-user-drag: none; }
 .daily-deck-card.is-active a { cursor: pointer; }
+/* 循环切换时，沉到牌堆最底的卡片先淡出，落位后再淡入 */
+.daily-deck-card.is-wrapping {
+  opacity: 0 !important;
+  transition: transform .5s cubic-bezier(.22, .8, .28, 1), opacity .24s ease, box-shadow .25s;
+}
 .daily-deck.is-dragging .daily-deck-card.is-active {
   cursor: grabbing;
   box-shadow: 0 24px 52px rgba(13, 70, 62, .2), 0 4px 12px rgba(0, 0, 0, .06);
