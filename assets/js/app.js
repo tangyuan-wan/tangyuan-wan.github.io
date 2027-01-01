@@ -1062,6 +1062,20 @@
         if (go) selectMusic(Number(go.getAttribute("data-music-go")));
       });
       musicOpen = window.innerWidth > 720;
+      /* 点击面板外区域或按 Esc：收回到圆形音乐球 */
+      const collapseMusic = () => {
+        if (!musicOpen || !musicDock) return;
+        musicOpen = false;
+        musicDock.classList.remove("is-open");
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!musicOpen || !musicDock) return;
+        if (musicDock.contains(e.target)) return;
+        collapseMusic();
+      }, true);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") collapseMusic();
+      });
     }
     loadMusicTrack(false);
   }
