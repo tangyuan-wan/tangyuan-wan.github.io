@@ -281,6 +281,64 @@
     }
   }
 
+  /* 后台保存后同步刷新软件更新 API，保证客户端拉取到的永远是最新版 */
+  function fmtSize(n) {
+    var v = Number(n) || 0;
+    if (!v) return "";
+    if (v >= 1048576) return (v / 1048576).toFixed(1).replace(/\.0$/, "") + " MB";
+    if (v >= 1024) return (v / 1024).toFixed(0) + " KB";
+    return v + " B";
+  }
+  function toApiEntry(row) {
+    var base = (location.origin || "https://tangyuan-wan.github.io");
+    var defaults = (window.TOOLS || []).find(function (t) { return t.id === row.id; }) || {};
+    return {
+      id: row.id,
+      name: row.name || "",
+      version: row.version || "",
+      versionCode: defaults.versionCode || 0,
+      publishedAt: row.published_at || "",
+      platform: row.platform || "",
+      fileName: row.file_name || "",
+      size: fmtSize(row.file_size),
+      sha256: row.sha256 || "",
+      downloadUrl: row.download_url || "",
+      checkUrl: base + "/api/update/" + row.id + ".json",
+      latestDownloadUrl: base + "/api/download/" + row.id,
+      releasePage: base + "/#/download/" + row.id,
+      releaseNotes: row.notes || "",
+      mandatory: !!defaults.mandatory,
+      fileReady: row.file_ready !== false
+    };
+  }
+  async function putFile(rel, text, message) {
+    var url = ghApi("/contents/" + rel);
+    var sha = null;
+    var head = await fetch(url + "?ref=" + encodeURIComponent(state.branch), { headers: ghHeaders() });
+    if (head.ok) { var meta = await head.json(); sha = meta.sha || null; }
+    else if (head.status !== 404) throw new Error("HTTP " + head.status);
+    var payload = { message: message, content: b64Utf8(text), branch: state.branch };
+    if (sha) payload.sha = sha;
+    var put = await fetch(url, { method: "PUT", headers: ghHeaders(), body: JSON.stringify(payload) });
+    if (!put.ok) throw new Error("HTTP " + put.status);
+  }
+  async function syncApiFiles() {
+    var base = (location.origin || "https://tangyuan-wan.github.io").replace(/\/+$/, "");
+    var entries = state.rows.map(toApiEntry);
+    var index = {
+      schemaVersion: 1,
+      updatedAt: new Date().toISOString().slice(0, 10),
+      siteUrl: base + "/",
+      tools: entries
+    };
+    await putFile("api/update.json", JSON.stringify(index, null, 2) + "\n", "后台同步更新 API 清单");
+    for (var i = 0; i < entries.length; i++) {
+      var entry = Object.assign({ schemaVersion: 1 }, entries[i]);
+      await putFile("api/update/" + entry.id + ".json", JSON.stringify(entry, null, 2) + "\n", "后台同步更新 API：" + entry.id);
+    }
+    return true;
+  }
+
   /* ---------- 后台主界面 ---------- */
   function renderAdmin(banner) {
     var listHtml = state.rows.map(function (r) {
@@ -441,11 +499,14 @@
     state.rows.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
     state.activeId = payload.id;
     var ok = await commitData("后台更新工具信息：" + payload.id);
+    if (ok) {
+      try { await syncApiFiles(); } catch (e) { toast("数据已提交，但更新 API 同步失败：" + (e.message || "请稍后重试")); }
+    }
     btn.disabled = false;
     if (!ok) return;
     if (stateEl) stateEl.textContent = "已提交，约 1 分钟后生效";
     renderAdmin();
-    toast("已提交到 GitHub，站点约 1 分钟后更新");
+    toast("已提交到 GitHub，更新 API 已同步，约 1 分钟后生效");
   }
 
   async function deleteActive() {
@@ -456,6 +517,7 @@
     state.activeId = state.rows.length ? state.rows[0].id : null;
     var ok = await commitData("后台删除工具：" + row.id);
     if (!ok) return;
+    try { await syncApiFiles(); } catch (e) { toast("条目已删除，但更新 API 同步失败"); }
     renderAdmin();
     toast("已删除并提交到 GitHub");
   }
