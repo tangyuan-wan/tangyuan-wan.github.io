@@ -171,7 +171,7 @@
     return { md: m[2] + "-" + m[3], hm: (m[4] ? m[4] + " · " : "") + m[1] };
   }
 
-  function dailyItemCard(item) {
+  function dailyCardInner(item) {
     const t = dailyTimeParts(item.date);
     const images = (item.images || []).filter(Boolean);
     const cover = item.cover || "";
@@ -188,12 +188,12 @@
     const contentHtml = content ? '<p class="daily-text">' + escapeHtml(content) + "</p>" : "";
     const coverHtml = cover
       ? '<a class="daily-cover" href="' + escapeHtml(link || cover) + '" target="_blank" rel="noopener noreferrer">' +
-        '<img src="' + escapeHtml(cover) + '" alt="动态封面" loading="lazy" referrerpolicy="no-referrer"></a>'
+        '<img src="' + escapeHtml(cover) + '" alt="动态封面" loading="lazy" draggable="false" referrerpolicy="no-referrer"></a>'
       : "";
     const imgHtml = images.length
       ? '<div class="daily-images">' + images.map((u) =>
           '<a class="daily-img" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">' +
-          '<img src="' + escapeHtml(u) + '" alt="日常配图" loading="lazy" referrerpolicy="no-referrer"></a>'
+          '<img src="' + escapeHtml(u) + '" alt="日常配图" loading="lazy" draggable="false" referrerpolicy="no-referrer"></a>'
         ).join("") + "</div>"
       : "";
     const forwardHtml = forward ? '<p class="daily-forward">' + escapeHtml(forward) + "</p>" : "";
@@ -203,17 +203,49 @@
     if (link) footParts.push('<a class="daily-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">查看原动态 ↗</a>');
     const footHtml = footParts.length ? '<div class="daily-foot">' + footParts.join("") + "</div>" : "";
     return (
-      '<article class="daily-item">' +
-        '<time class="daily-date"><strong>' + escapeHtml(t.md) + "</strong><span>" + escapeHtml(t.hm) + "</span></time>" +
-        '<div class="daily-body">' +
-          titleHtml + contentHtml + coverHtml + imgHtml + forwardHtml + footHtml +
-        "</div>" +
-      "</article>"
+      '<time class="daily-date"><strong>' + escapeHtml(t.md) + "</strong><span>" + escapeHtml(t.hm) + "</span></time>" +
+      '<div class="daily-body">' +
+        titleHtml + contentHtml + coverHtml + imgHtml + forwardHtml + footHtml +
+      "</div>"
     );
+  }
+
+  function dailyItemCard(item) {
+    return '<article class="daily-item">' + dailyCardInner(item) + "</article>";
   }
 
   function dailyList(items) {
     return '<div class="daily-list">' + items.map(dailyItemCard).join("") + "</div>";
+  }
+
+  /* 首页「最新日常」：最近一条在最上面，更早的卡片叠在下面，拖动或点箭头切换 */
+  function dailyDeck(items) {
+    if (!items.length) return dailyEmpty();
+    const cards = items.map((item, i) =>
+      '<article class="daily-item daily-deck-card" data-deck-index="' + i + '">' + dailyCardInner(item) + "</article>"
+    ).join("");
+    const dots = items.map((_, i) =>
+      '<button type="button" class="deck-dot" data-deck-dot="' + i + '" aria-label="第 ' + (i + 1) + ' 条"></button>'
+    ).join("");
+    const multi = items.length > 1;
+    return (
+      '<div class="daily-deck" data-deck>' +
+        '<div class="daily-deck-stage" data-deck-stage>' + cards + "</div>" +
+        (multi
+          ? '<div class="daily-deck-bar">' +
+              '<button type="button" class="deck-arrow" data-deck-prev aria-label="上一条">' +
+                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>' +
+              "</button>" +
+              '<div class="deck-dots">' + dots + "</div>" +
+              '<span class="deck-count" data-deck-count></span>' +
+              '<button type="button" class="deck-arrow" data-deck-next aria-label="下一条">' +
+                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+              "</button>" +
+            "</div>" +
+            '<p class="deck-hint">左右拖动卡片，查看更早的日常</p>'
+          : "") +
+      "</div>"
+    );
   }
 
   function dailyEmpty() {
@@ -243,6 +275,122 @@
         "</div>" +
       "</div>"
     );
+  }
+
+  let deck = null;
+
+  function layoutDeck(st) {
+    if (!st) return;
+    const total = st.cards.length;
+    st.cards.forEach((card, i) => {
+      const off = i - st.index;
+      if (off === 0) {
+        card.style.transform = "translate3d(0,0,0) rotate(0deg) scale(1)";
+        card.style.opacity = "1";
+        card.style.pointerEvents = "auto";
+      } else if (off > 0) {
+        const d = Math.min(off, 4);
+        card.style.transform = "translate3d(0," + (d * 13) + "px,0) scale(" + (1 - d * 0.026) + ")";
+        card.style.opacity = off > 4 ? "0" : "1";
+        card.style.pointerEvents = "none";
+      } else {
+        card.style.transform = "translate3d(-58%,0,0) rotate(-7deg) scale(.92)";
+        card.style.opacity = "0";
+        card.style.pointerEvents = "none";
+      }
+      card.style.zIndex = String(1000 - i);
+      card.classList.toggle("is-active", off === 0);
+      card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
+    });
+    const behind = Math.min(total - 1 - st.index, 4);
+    st.stage.style.height = (st.cards[st.index].offsetHeight + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
+    st.dots.forEach((dot, i) => dot.classList.toggle("active", i === st.index));
+    if (st.prev) st.prev.disabled = st.index === 0;
+    if (st.next) st.next.disabled = st.index === total - 1;
+    if (st.count) st.count.textContent = (st.index + 1) + " / " + total;
+    st.root.classList.toggle("is-first", st.index === 0);
+    st.root.classList.toggle("is-last", st.index === total - 1);
+  }
+
+  function goDeck(st, index) {
+    if (!st) return;
+    const target = Math.max(0, Math.min(st.cards.length - 1, index));
+    if (target === st.index) { layoutDeck(st); return; }
+    st.index = target;
+    layoutDeck(st);
+  }
+
+  function initDeck() {
+    if (deck && deck.ro) { try { deck.ro.disconnect(); } catch (e) {} }
+    const root = document.querySelector("[data-deck]");
+    if (!root) { deck = null; return; }
+    const stage = root.querySelector("[data-deck-stage]");
+    const cards = Array.from(root.querySelectorAll("[data-deck-index]"));
+    if (!stage || !cards.length) { deck = null; return; }
+    const st = {
+      root, stage, cards,
+      dots: Array.from(root.querySelectorAll("[data-deck-dot]")),
+      prev: root.querySelector("[data-deck-prev]"),
+      next: root.querySelector("[data-deck-next]"),
+      count: root.querySelector("[data-deck-count]"),
+      index: 0, drag: null, suppressClick: false, ro: null
+    };
+    deck = st;
+    layoutDeck(st);
+
+    const remeasure = () => { if (deck === st) layoutDeck(st); };
+    cards.forEach((c) => c.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) img.addEventListener("load", remeasure, { once: true });
+    }));
+    if (window.ResizeObserver) {
+      st.ro = new ResizeObserver(remeasure);
+      cards.forEach((c) => st.ro.observe(c));
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const card = e.target.closest("[data-deck-index]");
+      if (!card || Number(card.getAttribute("data-deck-index")) !== st.index) return;
+      st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false, card };
+    });
+
+    stage.addEventListener("pointermove", (e) => {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.active) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        d.active = true;
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        root.classList.add("is-dragging");
+        d.card.style.transition = "none";
+      }
+      d.dx = dx;
+      const rot = Math.max(-5, Math.min(5, dx / 22));
+      d.card.style.transform = "translate3d(" + dx + "px,0,0) rotate(" + rot + "deg)";
+    });
+
+    const endDrag = (e) => {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      st.drag = null;
+      if (!d.active) return;
+      d.card.style.transition = "";
+      root.classList.remove("is-dragging");
+      const threshold = Math.min(110, Math.max(56, stage.clientWidth * 0.16));
+      if (d.dx <= -threshold && st.index < cards.length - 1) { st.index += 1; st.suppressClick = true; }
+      else if (d.dx >= threshold && st.index > 0) { st.index -= 1; st.suppressClick = true; }
+      else if (Math.abs(d.dx) > 6) { st.suppressClick = true; }
+      layoutDeck(st);
+      setTimeout(() => { st.suppressClick = false; }, 60);
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    stage.addEventListener("click", (e) => {
+      if (st.suppressClick) { e.preventDefault(); e.stopPropagation(); st.suppressClick = false; }
+    }, true);
   }
 
   function sectionsOf(guide) {
@@ -406,9 +554,9 @@
       "</div></section>" +
 
       '<section class="section"><div class="wrap">' +
-        '<div class="section-head"><div><h2>最新日常</h2><p>平时发布的动态都会收在这里</p></div>' +
+        '<div class="section-head"><div><h2>最新日常</h2><p>最近的一条在最上面，更早的叠在后面</p></div>' +
           '<a class="section-link" href="#/daily">全部日常 →</a></div>' +
-        (recentDaily.length ? dailyList(recentDaily) : dailyEmpty()) +
+        dailyDeck(recentDaily) +
       "</div></section>" +
 
       '<section class="section section-alt"><div class="wrap">' +
@@ -807,6 +955,7 @@
       title = "404 · " + SITE.title;
     }
 
+    initDeck();
     document.title = title;
     const suffix = (hash && hash !== "#/" && hash !== "#") ? hash : "";
     syncMeta(title, description, SITE.siteUrl + "/" + suffix);
@@ -831,6 +980,13 @@
     if (scrollBtn) {
       const target = document.getElementById(scrollBtn.getAttribute("data-scroll"));
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const deckBtn = e.target.closest("[data-deck-prev],[data-deck-next],[data-deck-dot]");
+    if (deckBtn && deck) {
+      if (deckBtn.hasAttribute("data-deck-prev")) goDeck(deck, deck.index - 1);
+      else if (deckBtn.hasAttribute("data-deck-next")) goDeck(deck, deck.index + 1);
+      else goDeck(deck, Number(deckBtn.getAttribute("data-deck-dot")));
       return;
     }
     const copyBtn = e.target.closest("[data-copy-hash]");
