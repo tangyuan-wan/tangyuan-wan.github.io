@@ -12,6 +12,10 @@
   "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/goptic-v1.0.0/Goptic.hap",
   "checkUrl": "https://tangyuan-wan.github.io/api/update/goptic.json",
   "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/goptic",
+  "platforms": [
+    "android",
+    "harmonyos"
+  ],
   "releasePage": "https://tangyuan-wan.github.io/#/download/goptic",
   "releaseNotes": "HarmonyOS / Android 双版本，安装包待上传。",
   "mandatory": false,
