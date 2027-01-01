@@ -84,6 +84,7 @@
         return;
       }
       tool.__cloudSig = sig;
+      if (row.platforms) tool.platforms = row.platforms;
       if (row.name) tool.name = row.name;
       if (row.version) tool.version = row.version;
       if (row.platform) tool.platform = row.platform;
@@ -893,6 +894,10 @@
       ["downloadUrl", "URL", "当前版本安装包的 GitHub Releases 直链"],
       ["checkUrl", "URL", "该工具单独的更新检查接口地址"],
       ["latestDownloadUrl", "URL", "固定不变的最新版下载地址，访问后自动跳转到当前最新安装包"],
+      ["platforms", "数组", "该工具支持的平台：windows / android / harmonyos"],
+      ["platform", "字符串", "平台接口中当前平台标识"],
+      ["distribution", "字符串", "package = 正常安装包；beta = 邀测分发（鸿蒙）"],
+      ["beta", "对象", "仅鸿蒙 beta 模式返回：enabled / label / url / note / deadline / group"],
       ["releasePage", "URL", "版本发布页面地址"],
       ["releaseNotes", "字符串", "该版本更新说明"],
       ["mandatory", "布尔值", "是否强制更新"],
@@ -918,6 +923,16 @@
           '<p class="api-note">' + icon("info", 15) + " 静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。</p>" +
         "</div>" +
         '<div class="api-section">' +
+          '<h2 class="faq-title">按平台分别拉取（推荐）</h2>' +
+          '<p class="api-note" style="margin-top:0">Windows 客户端只查 Windows 接口，安卓只查 Android 接口，鸿蒙版直接拿邀测链接，互不干扰。</p>' +
+          endpoint("GET", "/api/update/<id>/windows.json", "该工具的 Windows 独立更新信息，例如 /api/update/jianyue/windows.json。", baseUrl + "/api/update/jianyue/windows.json") +
+          endpoint("GET", "/api/update/<id>/android.json", "该工具的 Android 独立更新信息，例如 /api/update/jianyue/android.json。", baseUrl + "/api/update/jianyue/android.json") +
+          endpoint("GET", "/api/update/<id>/harmonyos.json", "鸿蒙版接口：distribution 为 beta，直接返回邀测链接与说明，例如 /api/update/jianyue/harmonyos.json。", baseUrl + "/api/update/jianyue/harmonyos.json") +
+          endpoint("GET", "/api/platform/windows.json", "Windows 平台全部工具的最新更新清单；另有 /api/platform/android.json 与 /api/platform/harmonyos.json。", baseUrl + "/api/platform/windows.json") +
+          endpoint("GET", "/api/download/<id>/<platform>", "固定平台最新版下载地址，例如 /api/download/jianyue/windows；鸿蒙则会跳到邀测链接。", baseUrl + "/api/download/jianyue/windows") +
+          '<p class="api-note">' + icon("info", 15) + " 平台接口额外返回 <code>platform</code>、<code>distribution</code>（<code>package</code> 安装包 / <code>beta</code> 邀测）；鸿蒙 <code>beta</code> 模式下 <code>downloadUrl</code> 即邀测链接，<code>beta</code> 对象含说明、截止日期与联系群，<code>fileReady</code> 表示邀测是否已开放。</p>" +
+        "</div>" +
+        '<div class="api-section">' +
           '<h2 class="faq-title">检查更新并拉取最新安装包</h2>' +
           '<ol class="guide-steps">' +
             '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>请求清单</h3><p>GET <code>/api/update.json</code>（或单个工具的 <code>/api/update/&lt;id&gt;.json</code>），解析 JSON，找到与软件 <code>id</code> 一致的条目。</p></div></li>' +
@@ -939,14 +954,16 @@
         '<div class="api-section" style="padding-bottom:64px">' +
           '<h2 class="faq-title">客户端接入示例</h2>' +
           '<pre class="code-block api-code"><code>' + escapeHtml(
-            "// C++（libcurl）：启动时检查是否有新版本并拉取最新安装包\n" +
-            "// GET https://tangyuan-wan.github.io/api/update/hashverify.json\n" +
-            "// 解析 JSON：remote.versionCode / remote.fileReady / remote.downloadUrl / remote.sha256\n" +
+            "// Windows 客户端：只拉 Windows 接口，拉取最新安装包\n" +
+            "// GET https://tangyuan-wan.github.io/api/update/jianyue/windows.json\n" +
             "// if (remote.fileReady && remote.versionCode > localVersionCode) {\n" +
-            "//     download(remote.downloadUrl);   // 或固定地址 /api/download/hashverify\n" +
+            "//     download(remote.downloadUrl);  // 或固定地址 /api/download/jianyue/windows\n" +
             "//     if (remote.sha256) verifySha256(file, remote.sha256);\n" +
-            "//     showUpdateDialog(remote.version, remote.releaseNotes);\n" +
-            "// }"
+            "// }\n\n" +
+            "// Android 客户端：GET /api/update/jianyue/android.json\n\n" +
+            "// 鸿蒙客户端：GET /api/update/jianyue/harmonyos.json\n" +
+            "// distribution == \"beta\" → 打开 remote.beta.url（邀测链接）\n" +
+            "// beta.url 为空或 beta.enabled == false 时表示邀测尚未开放"
           ) + "</code></pre>" +
           '<p class="api-note">' + icon("info", 15) + " 安装包托管在本仓库的 GitHub Releases（单附件上限 2 GiB）。发布新版：在 Releases 上传附件 → 打开管理后台 <code>/admin.html</code> 填写下载链接与版本 → 保存后自动同步本页所有更新接口。</p>" +
         "</div>" +
