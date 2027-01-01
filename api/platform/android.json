@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "platformName": "Android",
+  "updatedAt": "2026-12-31",
+  "siteUrl": "https://tangyuan-wan.github.io/",
+  "tools": [
+    {
+      "schemaVersion": 1,
+      "id": "jianyue",
+      "name": "简读屋",
+      "platform": "android",
+      "platformName": "Android",
+      "distribution": "package",
+      "version": "待发布",
+      "versionCode": 0,
+      "publishedAt": "2026-12-31",
+      "fileName": "JianYue-android.apk",
+      "size": "",
+      "sha256": "",
+      "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/jianyue-v1.0.0/JianYue-win64.exe",
+      "checkUrl": "https://tangyuan-wan.github.io/api/update/jianyue/android.json",
+      "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/jianyue/android",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/jianyue",
+      "releaseNotes": "Windows / Android / HarmonyOS 三端共用书库格式、JYV2 加密方案与 WebDAV 云同步；安装包待上传。",
+      "mandatory": false,
+      "fileReady": false
+    },
+    {
+      "schemaVersion": 1,
+      "id": "goptic",
+      "name": "Goptic",
+      "platform": "android",
+      "platformName": "Android",
+      "distribution": "package",
+      "version": "待发布",
+      "versionCode": 0,
+      "publishedAt": "2026-12-31",
+      "fileName": "Goptic-android.apk",
+      "size": "",
+      "sha256": "",
+      "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/goptic-v1.0.0/Goptic.hap",
+      "checkUrl": "https://tangyuan-wan.github.io/api/update/goptic/android.json",
+      "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/goptic/android",
+      "releasePage": "https://tangyuan-wan.github.io/#/download/goptic",
+      "releaseNotes": "HarmonyOS / Android 双版本，安装包待上传。",
+      "mandatory": false,
+      "fileReady": false
+    }
+  ]
+}
