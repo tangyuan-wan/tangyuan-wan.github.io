@@ -119,11 +119,11 @@ main, .site-footer { position: relative; z-index: 1; }
   margin-right: 0;
   margin-top: 12px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, .44);
-  border: 1px solid rgba(255, 255, 255, .68);
-  backdrop-filter: blur(5px) saturate(1.08);
-  -webkit-backdrop-filter: blur(7px) saturate(1.1);
-  box-shadow: 0 10px 30px rgba(14, 56, 52, .10), 0 2px 8px rgba(14, 56, 52, .05);
+  background: rgba(255, 255, 255, .30);
+  border: 1px solid rgba(255, 255, 255, .55);
+  backdrop-filter: blur(4px) saturate(1.06);
+  -webkit-backdrop-filter: blur(4px) saturate(1.06);
+  box-shadow: 0 8px 24px rgba(14, 56, 52, .08), 0 2px 6px rgba(14, 56, 52, .04);
 }
 .header-inner { height: 68px; display: flex; align-items: center; gap: 32px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; }
@@ -189,11 +189,11 @@ main { flex: 1; }
 .hero-copy {
   padding: 32px 34px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, .46);
-  backdrop-filter: blur(5px) saturate(1.08);
-  -webkit-backdrop-filter: blur(5px) saturate(1.08);
-  border: 1px solid rgba(255, 255, 255, .68);
-  box-shadow: 0 14px 40px rgba(14, 56, 52, .10);
+  background: rgba(255, 255, 255, .38);
+  backdrop-filter: blur(4px) saturate(1.06);
+  -webkit-backdrop-filter: blur(4px) saturate(1.06);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 12px 34px rgba(14, 56, 52, .09);
 }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 7px;
@@ -680,10 +680,10 @@ main { flex: 1; }
 .music-dock-panel {
   width: 234px; padding: 9px 11px 8px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, .5);
-  border: 1px solid rgba(255, 255, 255, .7);
-  box-shadow: 0 12px 30px rgba(13, 70, 62, .15), 0 2px 7px rgba(0, 0, 0, .05);
-  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  background: rgba(255, 255, 255, .36);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 10px 26px rgba(13, 70, 62, .12), 0 2px 6px rgba(0, 0, 0, .04);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   text-shadow: 0 1px 2px rgba(255, 255, 255, .8);
   transform-origin: 100% 0;
   transition: opacity .25s ease, transform .3s cubic-bezier(.22, .8, .28, 1);
