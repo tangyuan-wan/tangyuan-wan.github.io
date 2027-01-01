@@ -676,7 +676,7 @@ window.GUIDES = [
   }
 ];
 
-/* 音乐：只展示曲目信息，试听与播放跳转到官方平台 */
+/* 音乐：站内播放。把音频文件放到 assets/audio/ 后，把路径填进 audio 字段即可启用播放 */
 window.MUSIC = [
   {
     id: "haishen-yuanqi",
@@ -684,10 +684,7 @@ window.MUSIC = [
     artist: "湯幻月 / 小义学长",
     album: "斗罗大陆2绝世唐门",
     date: "2021-08-16",
-    links: [
-      { name: "QQ音乐", url: "https://y.qq.com/n/ryqq_v2/songDetail/002TzL890kGKXW" },
-      { name: "酷我音乐", url: "https://www.kuwo.cn/yinyue/188304833" }
-    ]
+    audio: ""
   },
   {
     id: "haishen-yuanqi-xuanxiu",
@@ -695,9 +692,6 @@ window.MUSIC = [
     artist: "鸿雁",
     album: "斗罗大陆4终极斗罗",
     date: "2026-03-07",
-    links: [
-      { name: "QQ音乐", url: "https://y.qq.com/n/ryqq/search?w=%E6%B5%B7%E7%A5%9E%E7%BC%98%E8%B5%B7%C2%B7%E8%BD%A9%E7%A7%80" },
-      { name: "酷我音乐", url: "https://www.kuwo.cn/play_detail/547425547" }
-    ]
+    audio: ""
   }
 ];
