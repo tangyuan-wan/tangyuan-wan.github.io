@@ -289,8 +289,20 @@
     if (v >= 1024) return (v / 1024).toFixed(0) + " KB";
     return v + " B";
   }
-  function toApiEntry(row) {
-    var base = (location.origin || "https://tangyuan-wan.github.io");
+  var PLATFORMS = ["windows", "android", "harmonyos"];
+  var PLATFORM_NAMES = { windows: "Windows", android: "Android", harmonyos: "HarmonyOS" };
+  function supportedPlatforms(row) {
+    if (row.platforms && Object.keys(row.platforms).length) {
+      return PLATFORMS.filter(function (p) { return !!row.platforms[p]; });
+    }
+    return PLATFORMS.filter(function (p) {
+      return new RegExp(p === "harmonyos" ? "harmony|鸿蒙" : p, "i").test(row.platform || "");
+    });
+  }
+  function isBetaPlatform(row, p, cfg) {
+    return p === "harmonyos" && (cfg.mode === "beta" || (row.beta_enabled && !cfg.downloadUrl));
+  }
+  function toApiEntry(row, base) {
     var defaults = (window.TOOLS || []).find(function (t) { return t.id === row.id; }) || {};
     return {
       id: row.id,
@@ -299,6 +311,7 @@
       versionCode: defaults.versionCode || 0,
       publishedAt: row.published_at || "",
       platform: row.platform || "",
+      platforms: supportedPlatforms(row),
       fileName: row.file_name || "",
       size: fmtSize(row.file_size),
       sha256: row.sha256 || "",
@@ -310,6 +323,64 @@
       mandatory: !!defaults.mandatory,
       fileReady: row.file_ready !== false
     };
+  }
+  function toPlatformEntry(row, p, base) {
+    var cfg = (row.platforms && row.platforms[p]) || {};
+    var defaults = (window.TOOLS || []).find(function (t) { return t.id === row.id; }) || {};
+    var beta = isBetaPlatform(row, p, cfg);
+    var url = beta ? (cfg.betaUrl || row.beta_url || "") : (cfg.downloadUrl || row.download_url || "");
+    var ready = beta
+      ? (cfg.betaEnabled !== false && row.beta_enabled !== false && !!url)
+      : (cfg.fileReady !== undefined ? !!cfg.fileReady : row.file_ready !== false);
+    var entry = {
+      schemaVersion: 1,
+      id: row.id,
+      name: row.name || row.id,
+      platform: p,
+      platformName: PLATFORM_NAMES[p],
+      distribution: beta ? "beta" : "package",
+      version: cfg.version || row.version || "",
+      versionCode: defaults.versionCode || 0,
+      publishedAt: cfg.publishedAt || row.published_at || "",
+      fileName: cfg.fileName || (beta ? "" : (row.file_name || "")),
+      size: cfg.fileSize ? fmtSize(cfg.fileSize) : (beta ? "" : fmtSize(row.file_size)),
+      sha256: cfg.sha256 || (beta ? "" : (row.sha256 || "")),
+      downloadUrl: url,
+      checkUrl: base + "/api/update/" + row.id + "/" + p + ".json",
+      latestDownloadUrl: base + "/api/download/" + row.id + "/" + p,
+      releasePage: base + "/#/download/" + row.id,
+      releaseNotes: beta ? (cfg.betaNote || row.beta_note || "") : (row.notes || ""),
+      mandatory: !!defaults.mandatory,
+      fileReady: ready
+    };
+    if (beta) {
+      entry.beta = {
+        enabled: cfg.betaEnabled !== false && row.beta_enabled !== false,
+        label: cfg.betaLabel || row.beta_label || "申请鸿蒙邀测",
+        url: url,
+        note: cfg.betaNote || row.beta_note || "",
+        deadline: cfg.betaDeadline || row.beta_deadline || "",
+        group: cfg.betaGroup || row.beta_group || ""
+      };
+    }
+    return entry;
+  }
+  function platformDownloadPage(row, p, base) {
+    var apiPath = "/api/update/" + row.id + "/" + p + ".json";
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta name="robots" content="noindex"><title>正在获取' + PLATFORM_NAMES[p] + '最新版 · ' + esc(row.name || row.id) + '</title>' +
+      '<style>body{font:15px/1.7 system-ui,sans-serif;background:#f5f8f7;color:#203b37;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}' +
+      'main{background:#fff;border-radius:16px;padding:28px 32px;box-shadow:0 8px 30px rgba(13,110,99,.1);text-align:center}a{color:#0d6e63}</style></head><body><main>' +
+      '<h2>' + esc(row.name || row.id) + ' · ' + PLATFORM_NAMES[p] + '</h2><p id="msg">正在获取最新版本…</p>' +
+      '<p><a href="' + base + '/#/download/' + esc(row.id) + '">前往下载页</a> · <a href="' + base + apiPath + '">查看更新信息</a></p></main><script>' +
+      '(async function(){var id=' + JSON.stringify(row.id) + ',p=' + JSON.stringify(p) + ',base=' + JSON.stringify(base) + ';' +
+      'var r=await fetch(base+"/assets/data/tools.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;' +
+      'var rows=await r.json(),row=rows.find(function(x){return x.id===id;});if(!row)return;' +
+      'var cfg=(row.platforms&&row.platforms[p])||{};var beta=p==="harmonyos"&&(cfg.mode==="beta"||(row.beta_enabled&&!cfg.downloadUrl));' +
+      'var url=beta?(cfg.betaUrl||row.beta_url):(cfg.downloadUrl||row.download_url);' +
+      'var ready=beta?(cfg.betaEnabled!==false&&row.beta_enabled!==false&&!!url):(cfg.fileReady!==undefined?cfg.fileReady:row.file_ready!==false);' +
+      'if(ready!==false&&url){location.replace(url);}else{document.getElementById("msg").textContent="安装包或邀测链接尚未开放";}})();' +
+      '</script></body></html>\n';
   }
   async function putFile(rel, text, message) {
     var url = ghApi("/contents/" + rel);
@@ -324,7 +395,7 @@
   }
   async function syncApiFiles() {
     var base = (location.origin || "https://tangyuan-wan.github.io").replace(/\/+$/, "");
-    var entries = state.rows.map(toApiEntry);
+    var entries = state.rows.map(function (r) { return toApiEntry(r, base); });
     var index = {
       schemaVersion: 1,
       updatedAt: new Date().toISOString().slice(0, 10),
@@ -332,9 +403,41 @@
       tools: entries
     };
     await putFile("api/update.json", JSON.stringify(index, null, 2) + "\n", "后台同步更新 API 清单");
-    for (var i = 0; i < entries.length; i++) {
-      var entry = Object.assign({ schemaVersion: 1 }, entries[i]);
-      await putFile("api/update/" + entry.id + ".json", JSON.stringify(entry, null, 2) + "\n", "后台同步更新 API：" + entry.id);
+    var buckets = { windows: [], android: [], harmonyos: [] };
+    for (var i = 0; i < state.rows.length; i++) {
+      var row = state.rows[i];
+      await putFile("api/update/" + row.id + ".json",
+        JSON.stringify(Object.assign({ schemaVersion: 1 }, entries[i]), null, 2) + "\n",
+        "后台同步更新 API：" + row.id);
+      supportedPlatforms(row).forEach(function (p) {
+        var pEntry = toPlatformEntry(row, p, base);
+        buckets[p].push(pEntry);
+      });
+    }
+    for (var j = 0; j < state.rows.length; j++) {
+      var r2 = state.rows[j];
+      var plats = supportedPlatforms(r2);
+      for (var k = 0; k < plats.length; k++) {
+        var p2 = plats[k];
+        await putFile("api/update/" + r2.id + "/" + p2 + ".json",
+          JSON.stringify(toPlatformEntry(r2, p2, base), null, 2) + "\n",
+          "后台同步更新 API：" + r2.id + " / " + p2);
+        await putFile("api/download/" + r2.id + "/" + p2 + "/index.html",
+          platformDownloadPage(r2, p2, base),
+          "后台同步下载跳转页：" + r2.id + " / " + p2);
+      }
+    }
+    for (var m = 0; m < PLATFORMS.length; m++) {
+      var p3 = PLATFORMS[m];
+      var doc = {
+        schemaVersion: 1,
+        platform: p3,
+        platformName: PLATFORM_NAMES[p3],
+        updatedAt: index.updatedAt,
+        siteUrl: base + "/",
+        tools: buckets[p3]
+      };
+      await putFile("api/platform/" + p3 + ".json", JSON.stringify(doc, null, 2) + "\n", "后台同步平台总表：" + p3);
     }
     return true;
   }
@@ -374,6 +477,30 @@
     var addBtn = document.getElementById("admAddTool");
     if (addBtn) addBtn.addEventListener("click", addTool);
     renderEditor();
+  }
+
+  function platformFieldsHtml(row) {
+    var pf = row.platforms || {};
+    return PLATFORMS.map(function (p) {
+      var cfg = pf[p] || {};
+      var pre = "p_" + p + "_";
+      var enabled = !!pf[p];
+      var beta = p === "harmonyos" && cfg.mode === "beta";
+      return '<div class="adm-sec" style="margin-top:14px">' + PLATFORM_NAMES[p] + ' 独立更新接口</div>' +
+        '<div class="adm-grid">' +
+          '<div class="span-2"><label class="adm-check"><input id="' + pre + 'enabled" type="checkbox"' + (enabled ? " checked" : "") + '> 启用 ' + PLATFORM_NAMES[p] + ' 独立接口（<code>/api/update/' + esc(row.id) + '/' + p + '.json</code>）</label></div>' +
+          (p === "harmonyos" ? '<div class="span-2"><label class="adm-check"><input id="' + pre + 'beta" type="checkbox"' + (beta ? " checked" : "") + '> 走邀测分发：该平台接口直接返回上面的「邀测链接」，不提供安装包</label></div>' : "") +
+          '<label class="adm-field"><span>该平台安装包文件名</span>' +
+            '<input id="' + pre + 'file_name" type="text" value="' + esc(cfg.fileName || "") + '"></label>' +
+          '<label class="adm-field"><span>该平台文件大小（MB）</span>' +
+            '<input id="' + pre + 'file_size" type="number" min="0" step="0.1" value="' + esc(mbValue(cfg.fileSize)) + '"></label>' +
+          '<label class="adm-field span-2"><span>该平台 SHA-256 校验值</span>' +
+            '<input id="' + pre + 'sha256" type="text" value="' + esc(cfg.sha256 || "") + '"></label>' +
+          '<label class="adm-field span-2"><span>该平台安装包下载链接（GitHub Releases 直链）</span>' +
+            '<input id="' + pre + 'download_url" type="url" value="' + esc(cfg.downloadUrl || "") + '" placeholder="https://github.com/…/releases/download/…"></label>' +
+          '<div class="span-2"><label class="adm-check"><input id="' + pre + 'file_ready" type="checkbox"' + (cfg.fileReady ? " checked" : "") + '> 该平台安装包已就绪</label></div>' +
+        "</div>";
+    }).join("");
   }
 
   function renderEditor() {
@@ -438,6 +565,8 @@
           '<input id="f_beta_group" type="text" value="' + esc(row.beta_group || "") + '" placeholder="例如 QQ 群 123456789"></label>' +
       "</div>" +
 
+      platformFieldsHtml(row) +
+
       '<div class="adm-actions-bar">' +
         '<button class="adm-btn" id="admSave" type="button">保存并提交到 GitHub</button>' +
         '<button class="adm-btn adm-btn-ghost" id="admReload" type="button">放弃改动</button>' +
@@ -459,6 +588,30 @@
       var el = document.getElementById(id);
       return !!(el && el.checked);
     }
+    var platforms = {};
+    PLATFORMS.forEach(function (p) {
+      var pre = "p_" + p + "_";
+      if (!c(pre + "enabled")) return;
+      var cfg = {
+        version: v("f_version").trim(),
+        fileName: v(pre + "file_name").trim(),
+        fileSize: Math.round((parseFloat(v(pre + "file_size")) || 0) * 1048576),
+        sha256: v(pre + "sha256").trim(),
+        downloadUrl: v(pre + "download_url").trim(),
+        fileReady: c(pre + "file_ready"),
+        publishedAt: v("f_published_at").trim()
+      };
+      if (p === "harmonyos" && c(pre + "beta")) {
+        cfg.mode = "beta";
+        cfg.betaEnabled = c("f_beta_enabled");
+        cfg.betaLabel = v("f_beta_label").trim() || "申请鸿蒙邀测";
+        cfg.betaUrl = v("f_beta_url").trim();
+        cfg.betaNote = v("f_beta_note").trim();
+        cfg.betaDeadline = v("f_beta_deadline").trim();
+        cfg.betaGroup = v("f_beta_group").trim();
+      }
+      platforms[p] = cfg;
+    });
     return {
       id: String(v("f_id") || row.id).trim(),
       name: v("f_name").trim() || row.name || row.id,
@@ -479,6 +632,7 @@
       beta_note: v("f_beta_note").trim(),
       beta_deadline: v("f_beta_deadline").trim(),
       beta_group: v("f_beta_group").trim(),
+      platforms: platforms,
       updated_at: new Date().toISOString()
     };
   }
