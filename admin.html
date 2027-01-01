@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理后台 · 汤圆的日常</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d6e63'/%3E%3Cpath d='M16 7v12m0 0 4-4m-4 4-4-4M8 23h16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+  <header class="adm-top">
+    <div class="adm-brand">
+      <span class="adm-logo">汤</span>
+      <div><strong>管理后台</strong><span>安装包 · 鸿蒙邀测</span></div>
+    </div>
+    <div class="adm-top-actions">
+      <a class="adm-link" href="./">查看站点</a>
+      <button class="adm-btn adm-btn-ghost" id="admLogout" type="button" hidden>退出登录</button>
+    </div>
+  </header>
+
+  <main id="admMain" class="adm-main"></main>
+  <div id="admToast" class="adm-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="assets/js/site-cloud.js"></script>
+  <script src="assets/js/posts.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
