@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "goptic",
+  "name": "Goptic",
+  "platform": "android",
+  "platformName": "Android",
+  "distribution": "package",
+  "version": "待发布",
+  "versionCode": 0,
+  "publishedAt": "2026-12-31",
+  "fileName": "Goptic-android.apk",
+  "size": "",
+  "sha256": "",
+  "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/goptic-v1.0.0/Goptic.hap",
+  "checkUrl": "https://tangyuan-wan.github.io/api/update/goptic/android.json",
+  "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/goptic/android",
+  "releasePage": "https://tangyuan-wan.github.io/#/download/goptic",
+  "releaseNotes": "HarmonyOS / Android 双版本，安装包待上传。",
+  "mandatory": false,
+  "fileReady": false
+}
