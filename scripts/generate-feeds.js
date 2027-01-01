@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 从 assets/js/posts.js 读取站点配置、文章、工具与使用说明，
-   生成 feed.xml、sitemap.xml、robots.txt 及软件更新 API（api/update.json、api/update/<id>.json）
+   生成 feed.xml、sitemap.xml、robots.txt 及软件更新 API
+   （api/update.json、api/update/<id>.json、api/download/<id>/index.html）
    用法：node scripts/generate-feeds.js */
 
 "use strict";
@@ -49,6 +50,8 @@ function toUpdateEntry(t) {
     size: t.size,
     sha256: t.sha256 || "",
     downloadUrl: t.downloadUrl,
+    checkUrl: base + "/api/update/" + t.id + ".json",
+    latestDownloadUrl: base + "/api/download/" + t.id,
     releasePage: t.releasePage || t.downloadUrl,
     releaseNotes: t.releaseNotes || "",
     mandatory: !!t.mandatory,
@@ -56,8 +59,55 @@ function toUpdateEntry(t) {
   };
 }
 
+function downloadPage(t) {
+  const id = JSON.stringify(t.id);
+  const name = esc(t.name || t.id);
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>正在获取最新安装包 · ${name}</title>
+<style>body{font:15px/1.7 system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:#f5f8f7;color:#203b37;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}main{background:#fff;border-radius:16px;padding:28px 32px;box-shadow:0 8px 30px rgba(13,110,99,.1);text-align:center;max-width:90vw}a{color:#0d6e63}</style>
+</head>
+<body>
+<main>
+<h2 style="margin:0 0 8px">${name}</h2>
+<p id="msg">正在获取最新安装包…</p>
+<p><a href="${base}/#/download/${esc(t.id)}">前往下载页</a> · <a href="${base}/api/update/${esc(t.id)}.json">查看更新信息</a></p>
+</main>
+<script>
+(async function () {
+  var id = ${id};
+  var base = ${JSON.stringify(base)};
+  var candidates = [
+    base + "/assets/data/tools.json",
+    base + "/api/update/" + id + ".json"
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    try {
+      var r = await fetch(candidates[i] + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) continue;
+      var d = await r.json();
+      var row = Array.isArray(d) ? d.find(function (x) { return x.id === id; }) : d;
+      if (!row) continue;
+      var url = row.download_url || row.downloadUrl;
+      var ready = row.file_ready !== undefined ? row.file_ready : row.fileReady;
+      if (ready !== false && url) { location.replace(url); return; }
+    } catch (e) { /* 继续尝试下一个数据源 */ }
+  }
+  document.getElementById("msg").textContent = "安装包尚未上传，请前往下载页查看";
+})();
+</script>
+</body>
+</html>
+`;
+}
+
 const apiDir = path.join(root, "api");
 const perToolDir = path.join(apiDir, "update");
+const downloadDir = path.join(apiDir, "download");
 fs.mkdirSync(perToolDir, { recursive: true });
 
 const updateIndex = {
@@ -71,6 +121,9 @@ fs.writeFileSync(path.join(apiDir, "update.json"), JSON.stringify(updateIndex, n
 TOOLS.forEach((t) => {
   const entry = Object.assign({ schemaVersion: 1 }, toUpdateEntry(t));
   fs.writeFileSync(path.join(perToolDir, t.id + ".json"), JSON.stringify(entry, null, 2) + "\n", "utf8");
+  const dir = path.join(downloadDir, t.id);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), downloadPage(t), "utf8");
 });
 
 /* ---------- feed.xml（文章 + 使用说明更新） ---------- */
@@ -166,5 +219,5 @@ fs.writeFileSync(path.join(root, "robots.txt"), [
   ""
 ].join("\n"), "utf8");
 
-console.log("已生成 feed.xml / sitemap.xml / robots.txt / api/update.json / api/update/*.json");
+console.log("已生成 feed.xml / sitemap.xml / robots.txt / api/update.json / api/update/*.json / api/download/<id>/index.html");
 console.log("站点地址：" + base + " | 文章：" + POSTS.length + " | 工具：" + TOOLS.length + " | 使用说明：" + GUIDES.length);
