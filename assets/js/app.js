@@ -896,29 +896,41 @@
     });
   }
 
-  /* ---------- 全局悬浮音乐：只展示曲目信息，试听跳转官方平台 ---------- */
+  /* ---------- 全局悬浮音乐：站内播放，音频放到 assets/audio/ 并写入 audio 字段后即可播放 ---------- */
   let musicDock = null;
+  let musicAudio = null;
   let musicIndex = 0;
   let musicOpen = true;
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
 
   function musicDockMarkup() {
     const track = MUSIC[musicIndex] || MUSIC[0];
     if (!track) return "";
-    const extIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+    const playable = !!track.audio;
     const arrow = (dir) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === "prev" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") + '"/></svg>';
-    const links = (track.links || []).map((link) =>
-      '<a class="music-link" href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer">' +
-        escapeHtml(link.name) + extIcon + "</a>"
-    ).join("");
-    const dots = MUSIC.map((m, i) =>
-      '<button type="button" class="music-dot' + (i === musicIndex ? " active" : "") + '" data-music-go="' + i +
-        '" aria-label="切换到 ' + escapeHtml(m.title) + '"' + (i === musicIndex ? ' aria-current="true"' : "") + "></button>"
-    ).join("");
+    const list = MUSIC.map((m, i) => {
+      const active = i === musicIndex;
+      return (
+        '<li><button type="button" class="music-track' + (active ? " is-active" : "") + '" data-music-go="' + i + '"' +
+          (active ? ' aria-current="true"' : "") + ">" +
+          '<span class="music-track-idx">' + (i + 1) + "</span>" +
+          '<span class="music-track-txt"><strong>' + escapeHtml(m.title) + "</strong><em>" + escapeHtml(m.artist) + "</em></span>" +
+          (m.audio ? "" : '<span class="music-track-flag">待上传</span>') +
+        "</button></li>"
+      );
+    }).join("");
     return (
-      '<div class="music-dock-panel" role="region" aria-label="音乐">' +
+      '<div class="music-dock-panel" role="region" aria-label="音乐播放器">' +
         '<div class="music-dock-head">' +
           '<span class="music-dock-title">音乐</span>' +
-          '<span class="music-dock-note">官方平台试听</span>' +
+          '<span class="music-dock-status">' + (playable ? "站内播放" : "音频待上传") + "</span>" +
           '<button type="button" class="music-dock-min" data-music-toggle aria-label="收起音乐" title="收起">' +
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
           "</button>" +
@@ -931,33 +943,112 @@
             '<span class="music-album">' + escapeHtml([track.album, track.date].filter(Boolean).join(" · ")) + "</span>" +
           "</div>" +
         "</div>" +
-        '<div class="music-links">' + links + "</div>" +
-        '<div class="music-dock-foot">' +
-          '<button type="button" class="music-step" data-music-prev aria-label="上一首">' + arrow("prev") + "</button>" +
-          '<div class="music-dots">' + dots + "</div>" +
-          '<button type="button" class="music-step" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
+        '<div class="music-progress">' +
+          '<span class="music-time" data-music-cur>0:00</span>' +
+          '<div class="music-bar" data-music-seek role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="music-bar-fill" data-music-fill></span></div>' +
+          '<span class="music-time" data-music-dur>0:00</span>' +
         "</div>" +
+        '<div class="music-controls">' +
+          '<button type="button" class="music-ctrl" data-music-prev aria-label="上一首">' + arrow("prev") + "</button>" +
+          '<button type="button" class="music-ctrl music-play" data-music-play aria-label="播放">' +
+            '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="music-ico-play" d="M8 5.2v13.6L19 12Z" fill="currentColor"/><g class="music-ico-pause"><rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor"/></g></svg>' +
+          "</button>" +
+          '<button type="button" class="music-ctrl" data-music-next aria-label="下一首">' + arrow("next") + "</button>" +
+        "</div>" +
+        '<ul class="music-playlist">' + list + "</ul>" +
       "</div>" +
       '<button type="button" class="music-fab" data-music-toggle aria-label="打开音乐" title="音乐">' + icon("music", 20) + "</button>"
     );
+  }
+
+  function updateMusicProgress() {
+    if (!musicDock) return;
+    const audio = musicAudio;
+    const playing = !!(audio && audio.src && !audio.paused && !audio.ended);
+    const dur = audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    const cur = audio && dur ? Math.min(audio.currentTime || 0, dur) : 0;
+    const pct = dur ? (cur / dur) * 100 : 0;
+    musicDock.classList.toggle("is-playing", playing);
+    musicDock.classList.toggle("has-audio", dur > 0);
+    const fill = musicDock.querySelector("[data-music-fill]");
+    if (fill) fill.style.width = pct.toFixed(2) + "%";
+    const curEl = musicDock.querySelector("[data-music-cur]");
+    if (curEl) curEl.textContent = fmtTime(cur);
+    const durEl = musicDock.querySelector("[data-music-dur]");
+    if (durEl) durEl.textContent = dur ? fmtTime(dur) : "0:00";
+    const seek = musicDock.querySelector("[data-music-seek]");
+    if (seek) seek.setAttribute("aria-valuenow", String(Math.round(pct)));
+    const playBtn = musicDock.querySelector("[data-music-play]");
+    if (playBtn) playBtn.setAttribute("aria-label", playing ? "暂停" : "播放");
+    const fab = musicDock.querySelector(".music-fab");
+    if (fab) fab.classList.toggle("is-playing", playing);
   }
 
   function renderMusicDock() {
     if (!musicDock || !MUSIC.length) return;
     musicDock.innerHTML = musicDockMarkup();
     musicDock.classList.toggle("is-open", musicOpen);
+    updateMusicProgress();
   }
 
-  function selectMusic(index) {
+  function loadMusicTrack(autoplay) {
+    const track = MUSIC[musicIndex] || MUSIC[0];
+    if (!musicAudio) return;
+    musicAudio.pause();
+    if (track && track.audio) {
+      musicAudio.src = track.audio;
+      musicAudio.currentTime = 0;
+      musicAudio.load();
+      if (autoplay) {
+        const p = musicAudio.play();
+        if (p && p.catch) p.catch(() => updateMusicProgress());
+      }
+    } else {
+      musicAudio.removeAttribute("src");
+      musicAudio.load();
+    }
+    renderMusicDock();
+  }
+
+  function selectMusic(index, autoplay) {
     const total = MUSIC.length;
     if (!total) return;
-    musicIndex = ((Math.round(index) % total) + total) % total;
-    renderMusicDock();
+    const next = ((Math.round(index) % total) + total) % total;
+    if (next === musicIndex) { if (autoplay) toggleMusicPlay(); return; }
+    const wasPlaying = autoplay !== undefined ? autoplay : !!(musicAudio && musicAudio.src && !musicAudio.paused);
+    musicIndex = next;
+    loadMusicTrack(wasPlaying && !!MUSIC[musicIndex].audio);
+  }
+
+  function toggleMusicPlay() {
+    const track = MUSIC[musicIndex] || MUSIC[0];
+    if (!musicAudio) return;
+    if (!track || !track.audio) {
+      toast("音频还没上传，上传后就能在这里播放");
+      return;
+    }
+    if (musicAudio.paused) {
+      const p = musicAudio.play();
+      if (p && p.catch) p.catch(() => toast("这段音频播放失败，请检查文件"));
+    } else {
+      musicAudio.pause();
+    }
   }
 
   function initMusicDock() {
     if (!MUSIC.length) return;
     if (!musicDock) {
+      musicAudio = new Audio();
+      musicAudio.preload = "metadata";
+      musicAudio.addEventListener("timeupdate", updateMusicProgress);
+      musicAudio.addEventListener("loadedmetadata", updateMusicProgress);
+      musicAudio.addEventListener("durationchange", updateMusicProgress);
+      musicAudio.addEventListener("play", updateMusicProgress);
+      musicAudio.addEventListener("pause", updateMusicProgress);
+      musicAudio.addEventListener("ended", () => {
+        musicIndex = (musicIndex + 1) % MUSIC.length;
+        loadMusicTrack(!!(MUSIC[musicIndex] && MUSIC[musicIndex].audio));
+      });
       musicDock = document.createElement("div");
       musicDock.id = "musicDock";
       musicDock.className = "music-dock";
@@ -968,14 +1059,24 @@
           musicDock.classList.toggle("is-open", musicOpen);
           return;
         }
+        if (e.target.closest("[data-music-play]")) { toggleMusicPlay(); return; }
         if (e.target.closest("[data-music-prev]")) { selectMusic(musicIndex - 1); return; }
         if (e.target.closest("[data-music-next]")) { selectMusic(musicIndex + 1); return; }
+        const seek = e.target.closest("[data-music-seek]");
+        if (seek) {
+          if (!musicAudio || !isFinite(musicAudio.duration) || !musicAudio.duration) return;
+          const rect = seek.getBoundingClientRect();
+          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          musicAudio.currentTime = ratio * musicAudio.duration;
+          updateMusicProgress();
+          return;
+        }
         const go = e.target.closest("[data-music-go]");
         if (go) selectMusic(Number(go.getAttribute("data-music-go")));
       });
       musicOpen = window.innerWidth > 720;
     }
-    renderMusicDock();
+    loadMusicTrack(false);
   }
 
   function render() {
