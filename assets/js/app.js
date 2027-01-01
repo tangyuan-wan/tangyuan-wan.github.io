@@ -218,32 +218,15 @@
     return '<div class="daily-list">' + items.map(dailyItemCard).join("") + "</div>";
   }
 
-  /* 首页「最新日常」：最近一条在最上面，更早的卡片叠在下面，拖动或点箭头切换，首尾循环 */
+  /* 首页「最新日常」：最近一条在最上面，更早的卡片叠在下面，左右拖动切换，首尾循环 */
   function dailyDeck(items) {
     if (!items.length) return dailyEmpty();
     const cards = items.map((item, i) =>
       '<article class="daily-item daily-deck-card" data-deck-index="' + i + '">' + dailyCardInner(item) + "</article>"
     ).join("");
-    const dots = items.map((_, i) =>
-      '<button type="button" class="deck-dot" data-deck-dot="' + i + '" aria-label="第 ' + (i + 1) + ' 条"></button>'
-    ).join("");
-    const multi = items.length > 1;
     return (
       '<div class="daily-deck" data-deck>' +
         '<div class="daily-deck-stage" data-deck-stage>' + cards + "</div>" +
-        (multi
-          ? '<div class="daily-deck-bar">' +
-              '<button type="button" class="deck-arrow" data-deck-prev aria-label="上一条">' +
-                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>' +
-              "</button>" +
-              '<div class="deck-dots">' + dots + "</div>" +
-              '<span class="deck-count" data-deck-count></span>' +
-              '<button type="button" class="deck-arrow" data-deck-next aria-label="下一条">' +
-                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
-              "</button>" +
-            "</div>" +
-            '<p class="deck-hint">左右拖动卡片，循环查看日常</p>'
-          : "") +
       "</div>"
     );
   }
@@ -301,10 +284,6 @@
     });
     const behind = Math.min(total - 1, 4);
     st.stage.style.height = (st.cards[st.index].offsetHeight + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
-    st.dots.forEach((dot, i) => dot.classList.toggle("active", i === st.index));
-    if (st.prev) st.prev.disabled = total < 2;
-    if (st.next) st.next.disabled = total < 2;
-    if (st.count) st.count.textContent = (st.index + 1) + " / " + total;
   }
 
   function goDeck(st, index) {
@@ -343,10 +322,6 @@
     if (!stage || !cards.length) { deck = null; return; }
     const st = {
       root, stage, cards,
-      dots: Array.from(root.querySelectorAll("[data-deck-dot]")),
-      prev: root.querySelector("[data-deck-prev]"),
-      next: root.querySelector("[data-deck-next]"),
-      count: root.querySelector("[data-deck-count]"),
       index: 0, drag: null, suppressClick: false, ro: null
     };
     deck = st;
@@ -1000,13 +975,6 @@
     if (scrollBtn) {
       const target = document.getElementById(scrollBtn.getAttribute("data-scroll"));
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    const deckBtn = e.target.closest("[data-deck-prev],[data-deck-next],[data-deck-dot]");
-    if (deckBtn && deck) {
-      if (deckBtn.hasAttribute("data-deck-prev")) goDeck(deck, deck.index - 1);
-      else if (deckBtn.hasAttribute("data-deck-next")) goDeck(deck, deck.index + 1);
-      else goDeck(deck, Number(deckBtn.getAttribute("data-deck-dot")));
       return;
     }
     const copyBtn = e.target.closest("[data-copy-hash]");
