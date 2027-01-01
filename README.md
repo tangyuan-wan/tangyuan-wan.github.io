@@ -80,13 +80,42 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 
 ## 软件更新 API（检查更新 + 拉取最新安装包）
 
-所有安装包统一托管在本仓库的 **GitHub Releases**（单附件上限 2 GiB），更新接口提供三个固定地址：
+所有安装包统一托管在本仓库的 **GitHub Releases**（单附件上限 2 GiB），支持整表、单工具与**按平台分别拉取**：
 
 - `GET https://tangyuan-wan.github.io/api/update.json` —— 全部工具的最新版本清单
 - `GET https://tangyuan-wan.github.io/api/update/<id>.json` —— 单个工具，例如 `/api/update/hashverify.json`
-- `GET https://tangyuan-wan.github.io/api/download/<id>` —— **固定不变的最新版下载地址**，打开后自动跳转到当前最新安装包；可直接写死在软件或快捷方式里，例如 `/api/download/hashverify`
+- `GET https://tangyuan-wan.github.io/api/download/<id>` —— 固定不变的最新版下载地址，打开后自动跳转到当前最新安装包
+- **按平台独立接口**：
+  - `GET /api/update/<id>/windows.json` —— Windows 客户端只拉 Windows 版本与安装包
+  - `GET /api/update/<id>/android.json` —— Android 客户端只拉 Android 版本与安装包
+  - `GET /api/update/<id>/harmonyos.json` —— 鸿蒙版直接返回邀测信息（`distribution: "beta"`、`downloadUrl` 即邀测链接、`beta` 对象含说明/截止日期/联系群）
+  - `GET /api/platform/<platform>.json` —— 某平台下所有工具的最新清单（`windows` / `android` / `harmonyos`）
+  - `GET /api/download/<id>/<platform>` —— 固定平台最新版下载地址（鸿蒙跳到邀测链接）
 
 当前工具 id：`jianyue`（简读屋）、`gongjvxiang`（橙橘工具箱）、`goptic`（Goptic）、`hashverify`（橙橘哈希校验）、`zhuanhuan`（M3U8 转 MP4 转换器）。
+
+鸿蒙邀测接口示例（`/api/update/jianyue/harmonyos.json`）：
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "jianyue",
+  "platform": "harmonyos",
+  "distribution": "beta",
+  "downloadUrl": "华为应用市场邀测链接",
+  "fileReady": false,
+  "beta": {
+    "enabled": true,
+    "label": "申请鸿蒙邀测",
+    "url": "华为应用市场邀测链接",
+    "note": "鸿蒙版通过华为应用市场邀测分发…",
+    "deadline": "",
+    "group": ""
+  }
+}
+```
+
+`fileReady` 在 `beta` 模式下表示邀测是否已开放（即邀测链接是否已填写）。
 
 `api/update.json` 结构：
 
@@ -125,7 +154,7 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 3. 从 `downloadUrl`（当次版本直链）或 `latestDownloadUrl`（固定最新版地址）下载安装包；若 `sha256` 非空，先校验文件哈希，一致后再执行安装。
 4. 网络请求失败、JSON 解析失败或字段缺失时静默跳过，不影响软件正常启动。
 
-静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。后台 `admin.html` 保存工具信息时会自动同步刷新 `api/update.json` 与 `api/update/<id>.json`；本地改 `posts.js` 后运行 `node scripts/generate-feeds.js` 可刷新全部派生文件。
+静态 JSON 支持跨域读取（CORS），桌面程序可直接访问。后台 `admin.html` 保存工具信息时会自动同步刷新总表、单工具接口、三个平台接口、平台总表与平台下载跳转页；本地改 `posts.js` 后运行 `node scripts/generate-feeds.js` 可刷新全部派生文件。分平台安装包信息存在 `assets/data/tools.json` 的 `platforms` 字段中，可由后台「分平台安装包」区块分别填写。
 
 ## 如何上传安装包（GitHub Releases）
 
