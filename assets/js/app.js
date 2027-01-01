@@ -218,7 +218,7 @@
     return '<div class="daily-list">' + items.map(dailyItemCard).join("") + "</div>";
   }
 
-  /* 首页「最新日常」：最近一条在最上面，更早的卡片叠在下面，拖动或点箭头切换 */
+  /* 首页「最新日常」：最近一条在最上面，更早的卡片叠在下面，拖动或点箭头切换，首尾循环 */
   function dailyDeck(items) {
     if (!items.length) return dailyEmpty();
     const cards = items.map((item, i) =>
@@ -242,7 +242,7 @@
                 '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
               "</button>" +
             "</div>" +
-            '<p class="deck-hint">左右拖动卡片，查看更早的日常</p>'
+            '<p class="deck-hint">左右拖动卡片，循环查看日常</p>'
           : "") +
       "</div>"
     );
@@ -283,40 +283,54 @@
     if (!st) return;
     const total = st.cards.length;
     st.cards.forEach((card, i) => {
-      const off = i - st.index;
+      const off = ((i - st.index) % total + total) % total;
       if (off === 0) {
+        card.classList.remove("is-wrapping");
         card.style.transform = "translate3d(0,0,0) rotate(0deg) scale(1)";
         card.style.opacity = "1";
         card.style.pointerEvents = "auto";
-      } else if (off > 0) {
+      } else {
         const d = Math.min(off, 4);
         card.style.transform = "translate3d(0," + (d * 13) + "px,0) scale(" + (1 - d * 0.026) + ")";
         card.style.opacity = off > 4 ? "0" : "1";
         card.style.pointerEvents = "none";
-      } else {
-        card.style.transform = "translate3d(-58%,0,0) rotate(-7deg) scale(.92)";
-        card.style.opacity = "0";
-        card.style.pointerEvents = "none";
       }
-      card.style.zIndex = String(1000 - i);
+      card.style.zIndex = String(1000 - off);
       card.classList.toggle("is-active", off === 0);
       card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
     });
-    const behind = Math.min(total - 1 - st.index, 4);
+    const behind = Math.min(total - 1, 4);
     st.stage.style.height = (st.cards[st.index].offsetHeight + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
     st.dots.forEach((dot, i) => dot.classList.toggle("active", i === st.index));
-    if (st.prev) st.prev.disabled = st.index === 0;
-    if (st.next) st.next.disabled = st.index === total - 1;
+    if (st.prev) st.prev.disabled = total < 2;
+    if (st.next) st.next.disabled = total < 2;
     if (st.count) st.count.textContent = (st.index + 1) + " / " + total;
-    st.root.classList.toggle("is-first", st.index === 0);
-    st.root.classList.toggle("is-last", st.index === total - 1);
   }
 
   function goDeck(st, index) {
     if (!st) return;
-    const target = Math.max(0, Math.min(st.cards.length - 1, index));
+    const total = st.cards.length;
+    if (total < 2) { layoutDeck(st); return; }
+    const target = ((Math.round(index) % total) + total) % total;
     if (target === st.index) { layoutDeck(st); return; }
+    const prev = st.index;
+    const leaving = st.cards[prev];
     st.index = target;
+    /* 向前切换（含从最后一张绕回第一张）时，刚离开的卡片会沉到牌堆最底，先淡出避免生硬跳位 */
+    const movedForward = target === prev + 1 || (prev === total - 1 && target === 0);
+    if (movedForward && leaving) {
+      if (st.wrapTimer) clearTimeout(st.wrapTimer);
+      if (st.wrapCard && st.wrapCard !== leaving) st.wrapCard.classList.remove("is-wrapping");
+      leaving.classList.remove("is-wrapping");
+      void leaving.offsetWidth;
+      leaving.classList.add("is-wrapping");
+      st.wrapCard = leaving;
+      st.wrapTimer = setTimeout(() => {
+        leaving.classList.remove("is-wrapping");
+        if (st.wrapCard === leaving) st.wrapCard = null;
+        st.wrapTimer = null;
+      }, 500);
+    }
     layoutDeck(st);
   }
 
@@ -379,10 +393,16 @@
       d.card.style.transition = "";
       root.classList.remove("is-dragging");
       const threshold = Math.min(110, Math.max(56, stage.clientWidth * 0.16));
-      if (d.dx <= -threshold && st.index < cards.length - 1) { st.index += 1; st.suppressClick = true; }
-      else if (d.dx >= threshold && st.index > 0) { st.index -= 1; st.suppressClick = true; }
-      else if (Math.abs(d.dx) > 6) { st.suppressClick = true; }
-      layoutDeck(st);
+      let step = 0;
+      if (d.dx <= -threshold) step = 1;
+      else if (d.dx >= threshold) step = -1;
+      if (step) {
+        st.suppressClick = true;
+        goDeck(st, st.index + step);
+      } else {
+        if (Math.abs(d.dx) > 6) st.suppressClick = true;
+        layoutDeck(st);
+      }
       setTimeout(() => { st.suppressClick = false; }, 60);
     };
     stage.addEventListener("pointerup", endDrag);
