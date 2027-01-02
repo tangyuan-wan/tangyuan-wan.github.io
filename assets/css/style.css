@@ -532,7 +532,7 @@ main { flex: 1; }
 .guide-card-foot { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; align-items: center; }
 
 /* 下载与使用说明合并卡片 */
-.combo-list { display: grid; gap: 14px; padding: 36px 0 28px; }
+.combo-list { display: grid; gap: 14px; padding: 36px 0 64px; }
 .combo-card { display: block; padding: 20px 24px; border-radius: var(--radius); transition: border-color .15s, box-shadow .15s, transform .15s; }
 .combo-card:hover { border-color: rgba(13, 110, 99, .42); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
 .combo-head { display: flex; align-items: center; gap: 14px; }
@@ -633,23 +633,7 @@ main { flex: 1; }
 .archive-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
 .archive-tag { font-size: 12px; color: var(--subtle); }
 
-/* 更新 API 提示条与文档 */
-.api-banner {
-  display: flex; align-items: center; gap: 18px;
-  padding: 22px 26px; border-radius: var(--radius);
-  background: var(--bg); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  border: 1px solid var(--border); box-shadow: var(--shadow-card);
-  transition: border-color .16s, transform .16s, box-shadow .16s;
-}
-.api-banner:hover { border-color: rgba(13, 110, 99, .45); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-.api-banner-icon {
-  flex: 0 0 48px; width: 48px; height: 48px; border-radius: 13px;
-  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.api-banner h3 { margin: 0 0 3px; font-size: 16px; font-weight: 800; color: var(--text); }
-.api-banner p { margin: 0; font-size: 13.5px; color: var(--muted); }
-.api-banner-link { margin-left: auto; color: var(--accent); font-size: 13.5px; font-weight: 750; white-space: nowrap; }
+/* 更新 API 文档 */
 .api-section { padding: 28px 0 12px; }
 .api-endpoint {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
@@ -939,8 +923,6 @@ main { flex: 1; }
   .download-date { display: none; }
   .article-body { padding: 22px 20px; }
   .post-nav { grid-template-columns: 1fr; }
-  .api-banner { flex-wrap: wrap; }
-  .api-banner-link { margin-left: 0; }
   .api-table { overflow-x: auto; }
   .daily-item { flex-direction: column; gap: 8px; padding: 18px; }
   .daily-date { flex-direction: row; align-items: baseline; gap: 8px; }
