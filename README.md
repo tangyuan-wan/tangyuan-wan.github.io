@@ -1,4 +1,4 @@
-# 汤圆的日常 · 日常博客 + 软件分发与更新 API
+# 汤圆的博客 · 日常记录 + 软件分发与更新 API
 
 一个零依赖的个人站点：纯 HTML / CSS / JavaScript，不需要构建工具或服务器。**主体是同步哔哩哔哩动态的「日常」**，下载是其中一个模块，同时提供可供桌面软件自动拉取版本的 JSON 接口。推送到 GitHub 仓库开启 Pages 即可访问。
 
@@ -207,8 +207,8 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 
 | 字段 | 当前值 | 说明 |
 | --- | --- | --- |
-| `title` | 汤圆的日常 | 站名、页头、RSS 频道标题 |
-| `subtitle` | 哔哩哔哩动态 · 工具下载 | 导航副标题 |
+| `title` | 汤圆的博客 | 站名、页头、RSS 频道标题 |
+| `subtitle` | 空（留空则不显示副标题） | 导航副标题 |
 | `author` / `githubUsername` | `tangyuan-wan` | 署名与 GitHub 地址 |
 | `siteUrl` | `https://tangyuan-wan.github.io` | 自动派生，绑定自定义域名后自动切换 |
 | `email` | 空（选填） | 填写后关于页出现邮件按钮 |
