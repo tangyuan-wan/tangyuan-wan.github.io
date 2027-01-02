@@ -5,7 +5,7 @@
     <link>https://tangyuan-wan.github.io/</link>
     <description>汤圆的博客：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 04:05:50 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 04:30:46 GMT</lastBuildDate>
 
     <item>
       <title>简读屋：三端共用书库与加密云同步的本地阅读器</title>
@@ -29,8 +29,8 @@
 
     <item>
       <title>简读屋 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/jianyue-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/jianyue-guide</guid>
+      <link>https://tangyuan-wan.github.io/#/download/jianyue</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/download/jianyue</guid>
       <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
       <description>简读屋 Windows / Android / HarmonyOS 三端的导入、阅读排版、加密书库与 WebDAV 云同步完整用法。</description>
     <category>简读屋</category>
@@ -39,8 +39,8 @@
 
     <item>
       <title>Goptic 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/goptic-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/goptic-guide</guid>
+      <link>https://tangyuan-wan.github.io/#/download/goptic</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/download/goptic</guid>
       <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
       <description>Goptic 今日油价、历史走势、调价日历、油费计算器与隐私权限说明。</description>
     <category>Goptic</category>
@@ -79,8 +79,8 @@
 
     <item>
       <title>橙橘哈希校验 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/hashverify-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/hashverify-guide</guid>
+      <link>https://tangyuan-wan.github.io/#/download/hashverify</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/download/hashverify</guid>
       <pubDate>Sun, 29 Nov 2026 16:00:00 GMT</pubDate>
       <description>橙橘哈希校验的拖放校验、防伪校验图、图与文件比对以及命令行用法。</description>
     <category>橙橘哈希校验</category>
@@ -99,8 +99,8 @@
 
     <item>
       <title>橙橘工具箱 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/gongjvxiang-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/gongjvxiang-guide</guid>
+      <link>https://tangyuan-wan.github.io/#/download/gongjvxiang</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/download/gongjvxiang</guid>
       <pubDate>Sat, 28 Nov 2026 16:00:00 GMT</pubDate>
       <description>橙橘工具箱与构建环境引导器的环境补齐、内置工具、打包分发与设置管理完整用法。</description>
     <category>橙橘工具箱</category>
@@ -119,8 +119,8 @@
 
     <item>
       <title>M3U8 转 MP4 转换器 安装与使用说明</title>
-      <link>https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</link>
-      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/guide/zhuanhuan-guide</guid>
+      <link>https://tangyuan-wan.github.io/#/download/zhuanhuan</link>
+      <guid isPermaLink="true">https://tangyuan-wan.github.io/#/download/zhuanhuan</guid>
       <pubDate>Wed, 25 Nov 2026 16:00:00 GMT</pubDate>
       <description>M3U8 转 MP4 转换器的图形界面、Web 服务与命令行批处理三种用法。</description>
     <category>M3U8 转 MP4 转换器</category>
