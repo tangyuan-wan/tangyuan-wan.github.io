@@ -679,14 +679,6 @@
         '<div class="section-head"><div><h2>安装包下载</h2><p>工具都在这里交付，附带使用说明与校验信息</p></div>' +
           '<a class="section-link" href="#/download">查看下载模块 →</a></div>' +
         '<div class="tool-grid">' + TOOLS.map(toolCard).join("") + "</div>" +
-      "</div></section>" +
-
-      '<section class="section"><div class="wrap">' +
-        '<a class="api-banner" href="#/api">' +
-          '<div class="api-banner-icon">' + icon("api", 24) + "</div>" +
-          '<div><h3>软件开发者的更新接口</h3><p>启动时请求 <code>/api/update.json</code> 即可获取各工具的最新版本号、下载链接与 SHA-256 校验值。</p></div>' +
-          '<span class="api-banner-link">查看接口文档 →</span>' +
-        "</a>" +
       "</div></section>"
     );
   }
@@ -715,7 +707,6 @@
         '<div class="section-head" style="margin-top:20px"><div><h2>其他模块</h2><p>文章之外，这里还提供安装包与使用说明</p></div></div>' +
         '<div class="hero-actions">' +
           '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "下载与使用说明</a>" +
-          '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "更新 API</a>" +
         "</div>" +
       "</div>"
     );
@@ -747,13 +738,7 @@
               (next ? '<a href="#/post/' + encodeURIComponent(next.slug) + '" style="text-align:right"><span>下一篇 →</span><strong>' + escapeHtml(next.title) + "</strong></a>" : "<span></span>") +
             "</nav>" +
           "</div>" +
-          (tool ? sideDownloadCard(tool) :
-            '<aside class="side-card"><div class="safe-head" style="margin-bottom:12px">' +
-              '<div class="safe-icon">' + icon("api", 22) + "</div><div><h2>自动更新接口</h2><p>给软件读取的版本清单</p></div></div>" +
-              '<p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">本站提供 JSON 接口，软件启动时可直接拉取最新版本信息与下载地址。</p>' +
-              '<a class="btn btn-primary btn-block" href="#/api">查看接口文档</a>' +
-              '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="api/update.json" target="_blank" rel="noopener noreferrer">打开 update.json ↗</a>' +
-            "</aside>") +
+          (tool ? sideDownloadCard(tool) : "") +
         "</div>" +
       "</div>"
     );
@@ -789,9 +774,6 @@
             "</a>"
           );
         }).join("") + "</div>" +
-        '<div class="hero-actions" style="padding-bottom:64px">' +
-          '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "软件更新 API</a>" +
-        "</div>" +
       "</div>"
     );
   }
