@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>汤圆的日常 · 文章更新</title>
+    <title>汤圆的博客 · 文章更新</title>
     <link>https://tangyuan-wan.github.io/</link>
-    <description>汤圆的日常：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。</description>
+    <description>汤圆的博客：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 01 Jan 2027 00:56:20 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 04:05:50 GMT</lastBuildDate>
 
     <item>
       <title>简读屋：三端共用书库与加密云同步的本地阅读器</title>
