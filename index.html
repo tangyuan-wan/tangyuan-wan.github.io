@@ -2,7 +2,23 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280">
+  <meta name="viewport" content="width=1280, user-scalable=no">
+  <script>
+    // 锁定视口缩放：按屏幕宽度计算固定缩放比，禁止捏合与滑动时的自动缩放
+    (function () {
+      var W = 1280;
+      function lock() {
+        var sw = (window.screen && screen.width) || 0;
+        if (sw > 1000 && window.devicePixelRatio) sw = sw / window.devicePixelRatio; // 个别浏览器返回物理像素
+        if (!sw || sw < 100) sw = document.documentElement.clientWidth || W;
+        var s = Math.max(0.1, Math.min(1, sw / W));
+        var m = document.querySelector('meta[name="viewport"]');
+        if (m) m.setAttribute('content', 'width=' + W + ', initial-scale=' + s.toFixed(4) + ', maximum-scale=' + s.toFixed(4) + ', minimum-scale=' + s.toFixed(4) + ', user-scalable=no');
+      }
+      lock();
+      window.addEventListener('resize', lock);
+    })();
+  </script>
   <!-- 站点名称、作者与链接统一在 assets/js/posts.js 中配置，页面加载后会自动同步 -->
   <title>汤圆的博客</title>
   <meta name="description" content="汤圆的博客：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。">
