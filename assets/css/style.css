@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
 
-/* 动态背景场景：山水缓慢运镜 + 极光流转 + 云雾漂浮 */
+/* 背景场景：山水静止，由 bg-scene.js 驱动云雾飘动与瀑布水流 */
 .bg-scene {
   position: fixed; inset: 0; z-index: 0;
   overflow: hidden; pointer-events: none;
@@ -60,8 +60,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .bg-photo {
   inset: -7%;
   background: url("../images/xianjing-bg.jpg") center 38% / cover no-repeat;
-  transform-origin: 50% 42%;
-  animation: bg-kenburns 46s ease-in-out infinite alternate;
 }
 .bg-aurora {
   inset: -16%;
@@ -71,7 +69,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     radial-gradient(50% 42% at 70% 82%, rgba(124, 196, 240, .34), transparent 74%),
     radial-gradient(36% 30% at 12% 84%, rgba(150, 235, 190, .32), transparent 72%);
   mix-blend-mode: soft-light;
-  animation: bg-aurora 30s ease-in-out infinite alternate;
 }
 .bg-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .bg-photo.gl-ready { background-image: none; background-color: #cfe6df; }
@@ -92,17 +89,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     radial-gradient(ellipse 24% 9% at 88% 34%, rgba(255, 255, 255, .26), transparent 70%);
   animation: mist-drift-b 94s ease-in-out infinite alternate;
 }
-@keyframes bg-kenburns {
-  0%   { transform: scale(1.03) translate3d(0, 0, 0); }
-  35%  { transform: scale(1.10) translate3d(0, -0.8%, 0); }
-  70%  { transform: scale(1.07) translate3d(0, 0.6%, 0); }
-  100% { transform: scale(1.12) translate3d(0, 1%, 0); }
-}
-@keyframes bg-aurora {
-  0%   { transform: translate3d(0, -1%, 0) scale(1); opacity: .72; }
-  50%  { transform: translate3d(0, 1.5%, 0) scale(1.08); opacity: 1; }
-  100% { transform: translate3d(0, 2%, 0) scale(1.04); opacity: .78; }
-}
 @keyframes mist-drift-a {
   0%   { transform: translate3d(0, -2%, 0); }
   100% { transform: translate3d(0, 2%, 0); }
@@ -113,7 +99,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 main, .site-footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .bg-photo, .bg-aurora, .bg-mist { animation: none !important; }
+  .bg-mist { animation: none !important; }
 }
 
 /* 轻透薄纱通用层：背景清晰可见，文字靠柔光托底保持对比 */
