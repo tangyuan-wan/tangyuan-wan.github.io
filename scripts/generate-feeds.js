@@ -244,7 +244,7 @@ const feedItems = POSTS.map((p) => ({
   return {
     title: g.title,
     date: g.updated,
-    link: base + "/#/guide/" + encodeURIComponent(g.id),
+    link: base + "/#/download/" + encodeURIComponent(g.toolId || ""),
     excerpt: g.intro,
     tags: [tool ? tool.name : "使用说明", "使用说明"]
   };
@@ -296,12 +296,9 @@ const urls = [
   urlEntry(base + "/#/daily", latest, "weekly", "0.9"),
   urlEntry(base + "/#/archive", latest, "weekly", "0.8"),
   urlEntry(base + "/#/download", latest, "weekly", "0.9"),
-  urlEntry(base + "/#/guides", latest, "weekly", "0.8"),
   urlEntry(base + "/#/api", latest, "weekly", "0.8"),
-  urlEntry(base + "/#/about", latest, "monthly", "0.6"),
   ...TOOLS.map((t) => urlEntry(base + "/#/download/" + encodeURIComponent(t.id), t.updated, "monthly", "0.8")),
-  ...POSTS.map((p) => urlEntry(base + "/#/post/" + encodeURIComponent(p.slug), p.date, "monthly", "0.7")),
-  ...GUIDES.map((g) => urlEntry(base + "/#/guide/" + encodeURIComponent(g.id), g.updated, "monthly", "0.6"))
+  ...POSTS.map((p) => urlEntry(base + "/#/post/" + encodeURIComponent(p.slug), p.date, "monthly", "0.7"))
 ];
 
 const sitemap = [
