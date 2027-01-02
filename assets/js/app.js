@@ -225,7 +225,6 @@
   }
 
   function toolCard(tool) {
-    const guide = guideForTool(tool.id);
     const beta = betaOf(tool);
     const highlight = tool.highlights || [];
     return (
@@ -243,13 +242,12 @@
           "<span>" + icon("clock", 14) + escapeHtml(tool.updated) + "</span>" +
         "</div>" +
         '<div class="tool-actions">' +
-          '<a class="btn btn-primary btn-sm" href="#/download/' + encodeURIComponent(tool.id) + '">' + icon("download", 16) + "下载安装包</a>" +
+          '<a class="btn btn-primary btn-sm" href="#/download/' + encodeURIComponent(tool.id) + '">' + icon("download", 16) + "下载与使用说明</a>" +
           (beta
             ? (beta.url
               ? '<a class="btn btn-beta btn-sm" href="' + escapeHtml(beta.url) + '" target="_blank" rel="noopener noreferrer">' + icon("spark", 16) + escapeHtml(beta.label) + "</a>"
               : '<button class="btn btn-beta btn-sm" type="button" disabled title="邀测链接待补充">' + icon("spark", 16) + escapeHtml(beta.label) + "</button>")
             : "") +
-          (guide ? '<a class="btn btn-secondary btn-sm" href="#/guide/' + encodeURIComponent(guide.id) + '">' + icon("book", 16) + "使用说明</a>" : "") +
         "</div>" +
       "</article>"
     );
@@ -346,8 +344,7 @@
             "</div>" + dailyList(DAILY)
           : dailyEmpty()) +
         '<div class="hero-actions" style="padding:20px 0 64px">' +
-          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "安装包下载</a>" +
-          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "使用说明</a>" +
+          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "安装包下载与使用说明</a>" +
         "</div>" +
       "</div>"
     );
@@ -565,7 +562,6 @@
   }
 
   function sideDownloadCard(tool) {
-    const guide = guideForTool(tool.id);
     const beta = betaOf(tool);
     const ready = tool.fileReady !== false;
     const betaBtn = beta
@@ -605,8 +601,6 @@
         hashRow +
         betaBox +
         downloadBtn +
-        (guide ? '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="#/guide/' + encodeURIComponent(guide.id) + '">' +
-          icon("book", 16) + "查看使用说明</a>" : "") +
         '<p class="side-note">下载后若浏览器或系统提示安全警告，选择「保留 / 仍要运行」即可；不确定时可用 HashVerify 校验文件。</p>' +
       "</aside>"
     );
@@ -701,8 +695,7 @@
         '<section class="archive-wrap">' + groups + "</section>" +
         '<div class="section-head" style="margin-top:20px"><div><h2>其他模块</h2><p>文章之外，这里还提供安装包与使用说明</p></div></div>' +
         '<div class="hero-actions">' +
-          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "安装包下载</a>" +
-          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "使用说明</a>" +
+          '<a class="btn btn-secondary" href="#/download">' + icon("download", 16) + "下载与使用说明</a>" +
           '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "更新 API</a>" +
         "</div>" +
       "</div>"
@@ -750,20 +743,34 @@
   function downloadsView() {
     return (
       '<div class="wrap">' +
-        '<div class="page-head">' + breadcrumb([{ label: "安装包下载" }]) +
-          "<h1>安装包下载</h1><p>下载模块集中提供各工具的稳定版安装包、版本与校验信息；软件也可通过更新 API 自动拉取。</p></div>" +
-        '<div class="download-list">' + TOOLS.map((t) =>
-          '<div class="download-row">' +
-            '<div class="download-name"><div class="tool-icon" style="flex-basis:44px;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center">' +
-              icon(t.icon, 22) + "</div><div>" +
-              '<div style="font-weight:750;font-size:16px">' + escapeHtml(t.name) + ' <span class="pill pill-' + escapeHtml(t.accent) + '">v' + escapeHtml(t.version) + "</span></div>" +
-              '<div class="download-file">' + escapeHtml(t.fileName) + " · " + escapeHtml(t.platform) + "</div></div></div>" +
-            '<span class="download-date">更新于 ' + escapeHtml(t.updated) + "</span>" +
-            '<a class="btn btn-primary btn-sm" href="#/download/' + encodeURIComponent(t.id) + '">' + icon("download", 16) + "下载页</a>" +
-          "</div>"
-        ).join("") + "</div>" +
+        '<div class="page-head">' + breadcrumb([{ label: "下载与使用说明" }]) +
+          "<h1>下载与使用说明</h1><p>每个工具的安装包与使用说明都在同一页：上方下载安装包、查看版本与校验信息，下方按功能列出完整用法、使用提示和常见问题。</p></div>" +
+        '<div class="combo-list">' + TOOLS.map((t) => {
+          const guide = guideForTool(t.id);
+          const secs = guide ? sectionsOf(guide) : [];
+          const totalSteps = secs.reduce((n, s) => n + ((s.steps && s.steps.length) || 0), 0);
+          const tags = secs.length
+            ? '<div class="combo-tags">' +
+                secs.map((s) => "<span>" + escapeHtml(sectionName(s)) + "</span>").join("") +
+                (totalSteps ? '<em>' + secs.length + " 个功能 · " + totalSteps + " 步</em>" : "") +
+              "</div>"
+            : "";
+          return (
+            '<a class="combo-card accent-' + escapeHtml(t.accent || "blue") + '" href="#/download/' + encodeURIComponent(t.id) + '">' +
+              '<div class="combo-head">' +
+                '<div class="tool-icon combo-icon">' + icon(t.icon, 24) + "</div>" +
+                '<div class="combo-main">' +
+                  '<div class="combo-title">' + escapeHtml(t.name) +
+                    ' <span class="pill pill-' + escapeHtml(t.accent || "blue") + '">v' + escapeHtml(t.version) + "</span></div>" +
+                  '<div class="combo-tagline">' + escapeHtml(t.tagline) + "</div>" +
+                  '<div class="combo-meta">' + escapeHtml(t.fileName) + " · " + escapeHtml(t.platform) + " · " + escapeHtml(t.size) + " · 更新于 " + escapeHtml(t.updated) + "</div>" +
+                "</div>" +
+                '<span class="combo-go">下载与说明 →</span>' +
+              "</div>" + tags +
+            "</a>"
+          );
+        }).join("") + "</div>" +
         '<div class="hero-actions" style="padding-bottom:64px">' +
-          '<a class="btn btn-secondary" href="#/guides">' + icon("book", 16) + "查看使用说明</a>" +
           '<a class="btn btn-secondary" href="#/api">' + icon("api", 16) + "软件更新 API</a>" +
         "</div>" +
       "</div>"
@@ -783,8 +790,8 @@
     const faq = collectFaq(guide, sections).length ? collectFaq(guide, sections) : commonFaq;
     return (
       '<div class="wrap">' +
-        '<div class="page-head">' + breadcrumb([{ label: "安装包下载", href: "#/download" }, { label: tool.name }]) +
-          "<h1>" + escapeHtml(tool.name) + " 安装包</h1><p>" + escapeHtml(tool.tagline) + "</p></div>" +
+        '<div class="page-head">' + breadcrumb([{ label: "下载与使用说明", href: "#/download" }, { label: tool.name }]) +
+          "<h1>" + escapeHtml(tool.name) + " · 下载与使用说明</h1><p>" + escapeHtml((guide && guide.intro) || tool.tagline) + "</p></div>" +
         '<div class="detail-grid">' +
           '<div class="detail-main">' +
             '<h2 class="faq-title" style="margin-top:0">关于这个工具</h2>' +
@@ -792,62 +799,13 @@
             '<div class="tool-highlights">' + (tool.highlights || []).map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
             (tool.releaseNotes ? '<div class="tips-box" style="margin-top:24px"><h3>v' + escapeHtml(tool.version) + " 更新内容</h3><p style=\"margin:0;color:var(--muted);font-size:13.5px\">" + escapeHtml(tool.releaseNotes) + "</p></div>" : "") +
             featureNav(sections, "dl-feat") +
-            '<h2 class="faq-title" style="margin-top:30px">功能与用法（按功能区分）</h2>' +
+            '<h2 class="faq-title" style="margin-top:30px">使用说明（按功能区分）</h2>' +
             featureSectionsBlock(sections, "dl-feat") +
             ((guide && guide.tips && guide.tips.length) ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
               guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
             faqBlock(faq, "常见问题") +
           "</div>" +
           sideDownloadCard(tool) +
-        "</div>" +
-      "</div>"
-    );
-  }
-
-  function guidesView() {
-    return (
-      '<div class="wrap">' +
-        '<div class="page-head">' + breadcrumb([{ label: "使用说明" }]) +
-          "<h1>使用说明</h1><p>按功能分区整理每个工具的完整功能与用法，点进对应功能直接查看怎么操作。</p></div>" +
-        '<div class="guide-grid">' + GUIDES.map((g) => {
-          const tool = findTool(g.toolId);
-          const secs = sectionsOf(g);
-          const totalSteps = secs.reduce((n, s) => n + ((s.steps && s.steps.length) || 0), 0);
-          return (
-            '<a class="guide-card" href="#/guide/' + encodeURIComponent(g.id) + '">' +
-              '<div class="pill pill-' + escapeHtml(tool ? tool.accent : "blue") + '" style="align-self:flex-start">' +
-                escapeHtml(tool ? tool.name : "工具") + "</div>" +
-              "<h3>" + escapeHtml(g.title) + "</h3>" +
-              "<p>" + escapeHtml(g.intro || (tool && tool.tagline) || "") + "</p>" +
-              '<div class="guide-feature-tags">' + secs.map((s) => "<span>" + escapeHtml(sectionName(s)) + "</span>").join("") + "</div>" +
-              '<div class="guide-card-foot"><span>' + secs.length + " 个功能 · " + totalSteps + " 步 · 更新于 " + escapeHtml(g.updated || (tool && tool.updated) || "") +
-                "</span><span style=\"color:var(--accent);font-weight:700\">查看 →</span></div>" +
-            "</a>"
-          );
-        }).join("") + "</div>" +
-      "</div>"
-    );
-  }
-
-  function guideDetailView(id) {
-    const guide = findGuide(id);
-    if (!guide) return notFoundView();
-    const tool = findTool(guide.toolId);
-    const sections = sectionsOf(guide);
-    return (
-      '<div class="wrap">' +
-        '<div class="page-head">' + breadcrumb([{ label: "使用说明", href: "#/guides" }, { label: guide.title }]) +
-          "<h1>" + escapeHtml(guide.title) + "</h1><p>" + escapeHtml(guide.intro || (tool && tool.tagline) || "") + "</p></div>" +
-        '<div class="detail-grid">' +
-          '<div class="detail-main">' +
-            featureNav(sections, "gd-feat") +
-            '<h2 class="faq-title" style="margin-top:26px">功能与用法</h2>' +
-            featureSectionsBlock(sections, "gd-feat") +
-            (guide.tips && guide.tips.length ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
-              guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
-            faqBlock(collectFaq(guide, sections), "常见问题") +
-          "</div>" +
-          (tool ? sideDownloadCard(tool) : "") +
         "</div>" +
       "</div>"
     );
@@ -1223,21 +1181,26 @@
     } else if (hash === "#/download") {
       setActiveNav("download");
       app.innerHTML = downloadsView();
-      title = "安装包下载 · " + SITE.title;
+      title = "下载与使用说明 · " + SITE.title;
+      description = "各工具的安装包下载、版本校验与按功能整理的使用说明。";
     } else if (hash.startsWith("#/download/")) {
       setActiveNav("download");
       const tool = findTool(hash.slice("#/download/".length));
       app.innerHTML = tool ? downloadDetailView(tool.id) : notFoundView();
-      if (tool) { title = tool.name + " 安装包 · " + SITE.title; description = tool.description; }
-    } else if (hash === "#/guides") {
-      setActiveNav("guides");
-      app.innerHTML = guidesView();
-      title = "使用说明 · " + SITE.title;
-    } else if (hash.startsWith("#/guide/")) {
-      setActiveNav("guides");
-      const guide = findGuide(hash.slice("#/guide/".length));
-      app.innerHTML = guide ? guideDetailView(guide.id) : notFoundView();
-      if (guide) { title = guide.title + " · " + SITE.title; description = guide.intro; }
+      if (tool) { title = tool.name + " · 下载与使用说明 · " + SITE.title; description = tool.description; }
+    } else if (hash === "#/guides" || hash.startsWith("#/guide/")) {
+      /* 旧地址兼容：使用说明已并入下载页 */
+      setActiveNav("download");
+      if (hash === "#/guides") {
+        app.innerHTML = downloadsView();
+        title = "下载与使用说明 · " + SITE.title;
+      } else {
+        const guide = findGuide(hash.slice("#/guide/".length));
+        const tool = guide ? findTool(guide.toolId) : null;
+        app.innerHTML = tool ? downloadDetailView(tool.id) : notFoundView();
+        if (tool) { title = tool.name + " · 下载与使用说明 · " + SITE.title; description = tool.description; }
+        else { title = "404 · " + SITE.title; }
+      }
     } else if (hash === "#/api") {
       setActiveNav("api");
       app.innerHTML = apiView();
