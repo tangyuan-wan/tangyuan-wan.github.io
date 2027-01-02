@@ -73,15 +73,18 @@
     "  // 等比坐标（图片宽高比约 1.75）",
     "  vec2 np = vec2(img.x * 1.75, img.y);",
     "",
-    "  // 两层不同速度、方向的流云",
-    "  float n1 = fbm(np * vec2(2.6, 2.4) + vec2(0.0, t * 0.022));",
-    "  float n2 = fbm(np * vec2(5.2, 4.8) + vec2(0.0, -t * 0.034) + 31.7);",
-    "  float dens = n1 * 0.68 + n2 * 0.40;",
-    "  float cloud = smoothstep(0.46, 0.86, dens);",
-    "  float cloudA = cloud * fogMask * 0.58;",
-    "",
-    "  // 原有雾气随云形变（只推动雾像素，幅度很小）",
-    "  vec2 mistOff = vec2(0.0, ((n1 - 0.5) * 0.007 + (n2 - 0.5) * 0.006)) * fogMask;",
+    "  // 两层不同速度、方向的流云（只在对焦区域计算）",
+    "  float cloudA = 0.0;",
+    "  vec2 mistOff = vec2(0.0);",
+    "  if (fogMask > 0.002) {",
+    "    float n1 = fbm(np * vec2(2.6, 2.4) + vec2(0.0, t * 0.022));",
+    "    float n2 = fbm(np * vec2(5.2, 4.8) + vec2(0.0, -t * 0.034) + 31.7);",
+    "    float dens = n1 * 0.68 + n2 * 0.40;",
+    "    float cloud = smoothstep(0.46, 0.86, dens);",
+    "    cloudA = cloud * fogMask * 0.58;",
+    "    // 原有雾气随云形变（只推动雾像素，幅度很小）",
+    "    mistOff = vec2(0.0, ((n1 - 0.5) * 0.007 + (n2 - 0.5) * 0.006)) * fogMask;",
+    "  }",
     "  img += mistOff;",
     "",
     "  // 瀑布：中心线 / 半宽（图片 UV 坐标）",
@@ -91,13 +94,16 @@
     "  float dx = abs(img.x - centerX) / halfW;",
     "  float fall = smoothstep(1.0, 0.50, dx) * smoothstep(0.487, 0.512, img.y) * smoothstep(0.855, 0.80, img.y);",
     "",
-    "  // 水流：细长竖流，多层向下滚动",
-    "  float relX = img.x - centerX;",
-    "  float accel = 1.0 + 1.1 * smoothstep(0.52, 0.84, img.y);",
-    "  float sA = fbm(vec2(relX * 90.0, img.y * 7.0 - t * 1.05 * accel));",
-    "  float sB = fbm(vec2(relX * 170.0 + 11.0, img.y * 13.0 - t * 1.70 * accel));",
-    "  float sC = fbm(vec2(relX * 34.0 + 3.0, img.y * 3.2 - t * 0.46 * accel));",
-    "  float streak = smoothstep(0.26, 0.80, sA * 0.40 + sB * 0.32 + sC * 0.38);",
+    "  // 水流：细长竖流，多层向下滚动（只在瀑布范围内计算）",
+    "  float streak = 0.0;",
+    "  if (fall > 0.001) {",
+    "    float relX = img.x - centerX;",
+    "    float accel = 1.0 + 1.1 * smoothstep(0.52, 0.84, img.y);",
+    "    float sA = fbm(vec2(relX * 90.0, img.y * 7.0 - t * 1.05 * accel));",
+    "    float sB = fbm(vec2(relX * 170.0 + 11.0, img.y * 13.0 - t * 1.70 * accel));",
+    "    float sC = fbm(vec2(relX * 34.0 + 3.0, img.y * 3.2 - t * 0.46 * accel));",
+    "    streak = smoothstep(0.26, 0.80, sA * 0.40 + sB * 0.32 + sC * 0.38);",
+    "  }",
     "",
     "  vec3 col = texture2D(uTex, clamp(img, 0.002, 0.998)).rgb;",
     "",
@@ -112,14 +118,26 @@
     "  col *= 1.0 - fall * (1.0 - streak) * 0.20;",
     "",
     "  // 瀑布底部水雾：向上滚动散开",
-    "  float mistN = fbm(vec2(img.x * 30.0, img.y * 9.0 + t * 0.55));",
     "  float mistFall = smoothstep(0.76, 0.83, img.y) * smoothstep(0.93, 0.85, img.y)",
     "       * smoothstep(0.14, 0.02, abs(img.x - 0.762));",
-    "  col = mix(col, cloudCol, mistFall * (0.14 + 0.22 * mistN));",
+    "  if (mistFall > 0.001) {",
+    "    float mistN = fbm(vec2(img.x * 30.0, img.y * 9.0 + t * 0.55));",
+    "    col = mix(col, cloudCol, mistFall * (0.14 + 0.22 * mistN));",
+    "  }",
     "",
     "  gl_FragColor = vec4(col, 1.0);",
     "}"
   ].join("\n");
+
+  // 触摸设备（手机 / 平板）：降低渲染分辨率、帧率与噪声层数，避免全屏着色器拖慢滚动
+  var coarse = !!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+  var fragSrc = FRAG;
+  if (coarse) {
+    fragSrc = fragSrc
+      .replace("for (int i = 0; i < 4; i++)", "for (int i = 0; i < 3; i++)")
+      .replace("    float sC = fbm(vec2(relX * 34.0 + 3.0, img.y * 3.2 - t * 0.46 * accel));\n", "")
+      .replace("sA * 0.40 + sB * 0.32 + sC * 0.38", "sA * 0.55 + sB * 0.45");
+  }
 
   function compile(type, src) {
     var sh = gl.createShader(type);
@@ -133,7 +151,7 @@
     return sh;
   }
   var vs = compile(gl.VERTEX_SHADER, VERT);
-  var fs = compile(gl.FRAGMENT_SHADER, FRAG);
+  var fs = compile(gl.FRAGMENT_SHADER, fragSrc);
   if (!vs || !fs) { console.warn("bg-scene: shader compile failed"); return; }
   var prog = gl.createProgram();
   gl.attachShader(prog, vs);
@@ -169,7 +187,11 @@
   function resize() {
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
+    if (coarse) {
+      // 触摸设备按总像素预算限制画布分辨率：强制桌面视口下布局尺寸很大，避免整屏高分辨率重算
+      dpr = Math.min(dpr, Math.sqrt(700000 / (w * h)));
+    }
     var cw = Math.max(2, Math.round(w * dpr));
     var ch = Math.max(2, Math.round(h * dpr));
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -204,28 +226,45 @@
     scene.classList.add("gl-on");
     resize();
 
+    // 手机地址栏收放会频繁触发 resize，防抖后再重建画布，避免反复清空重分配
+    var rzTimer = 0;
+    function onResize() {
+      clearTimeout(rzTimer);
+      rzTimer = setTimeout(function () {
+        resize();
+        if (reduce) draw(0);
+      }, 160);
+    }
+
     if (reduce) {
       draw(0);
-      window.addEventListener("resize", function () { resize(); draw(0); });
+      window.addEventListener("resize", onResize);
       return;
     }
 
     var startTs = performance.now();
     var raf = 0;
     var running = true;
+    var last = 0;
+    // 触摸设备限帧（约 25fps），水与云移动很慢，肉眼无差别但省电省 GPU
+    var minInterval = coarse ? 40 : 0;
     function frame(now) {
       if (!running) return;
-      draw(((now - startTs) / 1000) % 3600);
+      if (now - last >= minInterval) {
+        last = now;
+        draw(((now - startTs) / 1000) % 3600);
+      }
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         running = false;
         cancelAnimationFrame(raf);
       } else if (!running) {
         running = true;
+        last = 0;
         raf = requestAnimationFrame(frame);
       }
     });
