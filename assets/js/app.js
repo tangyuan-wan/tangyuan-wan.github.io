@@ -30,6 +30,7 @@
     fuel: '<path d="M4 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M3 22h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a2 2 0 0 0 4 0v-7l-3-3"/><path d="M7 8h5"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     spark: '<path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4L12 3Z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
   };
 
@@ -823,7 +824,7 @@
     const example = JSON.stringify({
       schemaVersion: 1,
       updatedAt: sample ? sample.updated : "2026-12-28",
-      tools: TOOLS.map((t) => ({
+      tools: TOOLS.slice(0, 2).map((t) => ({
         id: t.id,
         name: t.name,
         version: t.version,
@@ -866,70 +867,93 @@
       ["mandatory", "布尔值", "是否强制更新"],
       ["fileReady", "布尔值", "安装包是否已上传；false 时客户端应忽略下载"]
     ];
+    const head = (title, sub) =>
+      '<div class="list-head"><h2>' + escapeHtml(title) + "</h2>" + (sub ? "<span>" + escapeHtml(sub) + "</span>" : "") + "</div>";
     const endpoint = (method, url, desc, label) =>
       '<div class="api-endpoint">' +
-        '<span class="api-method">' + method + "</span>" +
-        '<code class="api-path">' + escapeHtml(url) + "</code>" +
-        '<button class="btn btn-secondary btn-sm" type="button" data-copy-url="' + escapeHtml(label) + '">复制链接</button>' +
-        '<p>' + escapeHtml(desc) + "</p>" +
+        '<div class="api-ep-head">' +
+          '<span class="api-method">' + method + "</span>" +
+          '<code class="api-path">' + escapeHtml(url).replace(/\//g, "/<wbr>") + "</code>" +
+          '<button class="api-copy" type="button" data-copy-url="' + escapeHtml(label) + '">' + icon("copy", 13) + "复制</button>" +
+        "</div>" +
+        "<p>" + escapeHtml(desc) + "</p>" +
       "</div>";
+    const note = (html) => '<p class="api-note">' + icon("info", 15) + "<span>" + html + "</span></p>";
+    const codeBlock = (id, lang, code) =>
+      '<div class="code-card">' +
+        '<div class="code-bar"><span class="code-lang">' + escapeHtml(lang) + "</span>" +
+          '<button class="code-copy" type="button" data-copy-code="' + id + '">' + icon("copy", 13) + "复制</button></div>" +
+        '<pre class="code-pre"><code id="' + id + '">' + escapeHtml(code) + "</code></pre>" +
+      "</div>";
+    const stepCard = (n, title, body) =>
+      '<article class="feat-card">' +
+        '<div class="feat-card-head"><span class="feat-card-num">0' + n + "</span><h4>" + title + "</h4></div>" +
+        "<p>" + body + "</p>" +
+      "</article>";
+    const clientCode =
+      "// Windows 客户端：只拉 Windows 接口，拉取最新安装包\n" +
+      "// GET https://tangyuan-wan.github.io/api/update/jianyue/windows.json\n" +
+      "// if (remote.fileReady && remote.versionCode > localVersionCode) {\n" +
+      "//     download(remote.downloadUrl);  // 或固定地址 /api/download/jianyue/windows\n" +
+      "//     if (remote.sha256) verifySha256(file, remote.sha256);\n" +
+      "// }\n\n" +
+      "// Android 客户端：GET /api/update/jianyue/android.json\n\n" +
+      "// 鸿蒙客户端：GET /api/update/jianyue/harmonyos.json\n" +
+      "// distribution == \"beta\" → 打开 remote.beta.url（邀测链接）\n" +
+      "// beta.url 为空或 beta.enabled == false 时表示邀测尚未开放";
 
     return (
-      '<div class="wrap">' +
+      '<div class="wrap api-page">' +
         '<div class="page-head">' + breadcrumb([{ label: "更新 API" }]) +
           "<h1>软件更新 API</h1><p>给桌面软件读取的版本清单。每次发布新版本时，页面、RSS 与本接口由同一份数据自动生成，不会不一致。</p></div>" +
-        '<div class="api-section">' +
-          '<h2 class="faq-title" style="margin-top:0">接口地址</h2>' +
+
+        '<div class="api-base">' +
+          '<div class="api-base-main">' +
+            '<span class="api-base-label">BASE URL</span>' +
+            '<code class="api-base-url">' + escapeHtml(baseUrl) + "</code>" +
+            '<button class="api-copy" type="button" data-copy-url="' + escapeHtml(baseUrl) + '">' + icon("copy", 13) + "复制</button>" +
+          "</div>" +
+          '<div class="api-base-tags"><span>静态 JSON</span><span>支持 CORS 跨域</span><span>GET 请求</span><span>' + TOOLS.length + " 个工具</span></div>" +
+        "</div>" +
+
+        head("接口地址", "总表 · 单工具 · 固定下载") +
+        '<div class="api-list">' +
           endpoint("GET", "/api/update.json", "返回全部工具的最新版本清单，适合一次拉取后按 id 查找。", allApi) +
           endpoint("GET", "/api/update/<id>.json", "返回单个工具的更新信息，例如 /api/update/hashverify.json。", baseUrl + "/api/update/hashverify.json") +
           endpoint("GET", "/api/download/<id>", "固定不变的最新版下载地址，打开后自动拉取当前最新安装包；可直接写进软件或快捷方式，例如 /api/download/hashverify。", baseUrl + "/api/download/hashverify") +
-          '<p class="api-note">' + icon("info", 15) + " 静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。</p>" +
         "</div>" +
-        '<div class="api-section">' +
-          '<h2 class="faq-title">按平台分别拉取（推荐）</h2>' +
-          '<p class="api-note" style="margin-top:0">Windows 客户端只查 Windows 接口，安卓只查 Android 接口，鸿蒙版直接拿邀测链接，互不干扰。</p>' +
+        note("静态 JSON 文件支持跨域读取（CORS），桌面程序可直接请求；建议设置超时，网络失败时静默跳过更新检查，不影响软件启动。") +
+
+        head("按平台分别拉取", "推荐 · Windows / Android / HarmonyOS") +
+        '<p class="api-lead">Windows 客户端只查 Windows 接口，安卓只查 Android 接口，鸿蒙版直接拿邀测链接，互不干扰。</p>' +
+        '<div class="api-list">' +
           endpoint("GET", "/api/update/<id>/windows.json", "该工具的 Windows 独立更新信息，例如 /api/update/jianyue/windows.json。", baseUrl + "/api/update/jianyue/windows.json") +
           endpoint("GET", "/api/update/<id>/android.json", "该工具的 Android 独立更新信息，例如 /api/update/jianyue/android.json。", baseUrl + "/api/update/jianyue/android.json") +
           endpoint("GET", "/api/update/<id>/harmonyos.json", "鸿蒙版接口：distribution 为 beta，直接返回邀测链接与说明，例如 /api/update/jianyue/harmonyos.json。", baseUrl + "/api/update/jianyue/harmonyos.json") +
           endpoint("GET", "/api/platform/windows.json", "Windows 平台全部工具的最新更新清单；另有 /api/platform/android.json 与 /api/platform/harmonyos.json。", baseUrl + "/api/platform/windows.json") +
           endpoint("GET", "/api/download/<id>/<platform>", "固定平台最新版下载地址，例如 /api/download/jianyue/windows；鸿蒙则会跳到邀测链接。", baseUrl + "/api/download/jianyue/windows") +
-          '<p class="api-note">' + icon("info", 15) + " 平台接口额外返回 <code>platform</code>、<code>distribution</code>（<code>package</code> 安装包 / <code>beta</code> 邀测）；鸿蒙 <code>beta</code> 模式下 <code>downloadUrl</code> 即邀测链接，<code>beta</code> 对象含说明、截止日期与联系群，<code>fileReady</code> 表示邀测是否已开放。</p>" +
         "</div>" +
-        '<div class="api-section">' +
-          '<h2 class="faq-title">检查更新并拉取最新安装包</h2>' +
-          '<ol class="guide-steps">' +
-            '<li class="guide-step"><span class="guide-step-num">1</span><div><h3>请求清单</h3><p>GET <code>/api/update.json</code>（或单个工具的 <code>/api/update/&lt;id&gt;.json</code>），解析 JSON，找到与软件 <code>id</code> 一致的条目。</p></div></li>' +
-            '<li class="guide-step"><span class="guide-step-num">2</span><div><h3>比较版本</h3><p>把服务器 <code>versionCode</code> 与本地版本比较；服务器更大则提示更新，<code>mandatory</code> 为 true 时强制更新。先看 <code>fileReady</code> 为 true 才继续。</p></div></li>' +
-            '<li class="guide-step"><span class="guide-step-num">3</span><div><h3>拉取最新安装包</h3><p>直接用 <code>latestDownloadUrl</code>（固定地址，永远指向最新版）或当次返回的 <code>downloadUrl</code> 下载；若 <code>sha256</code> 非空，先计算文件哈希比对一致后再安装。</p></div></li>' +
-          "</ol>" +
-          '<p class="api-note">' + icon("info", 15) + " 所有安装包均托管在本仓库的 <strong>GitHub Releases</strong>（单附件上限 2 GiB），下载走官方 CDN；站点只保存版本信息，不受 Pages 100 MB 文件上限影响。</p>" +
+        note("平台接口额外返回 <code>platform</code>、<code>distribution</code>（<code>package</code> 安装包 / <code>beta</code> 邀测）；鸿蒙 <code>beta</code> 模式下 <code>downloadUrl</code> 即邀测链接，<code>beta</code> 对象含说明、截止日期与联系群，<code>fileReady</code> 表示邀测是否已开放。") +
+
+        head("检查更新并拉取最新安装包", "3 步") +
+        '<div class="feature-cards feature-cards-3">' +
+          stepCard(1, "请求清单", "GET <code>/api/update.json</code>（或单个工具的 <code>/api/update/&lt;id&gt;.json</code>），解析 JSON，找到与软件 <code>id</code> 一致的条目。") +
+          stepCard(2, "比较版本", "把服务器 <code>versionCode</code> 与本地版本比较；服务器更大则提示更新，<code>mandatory</code> 为 true 时强制更新。先看 <code>fileReady</code> 为 true 才继续。") +
+          stepCard(3, "拉取最新安装包", "直接用 <code>latestDownloadUrl</code>（固定地址，永远指向最新版）或当次返回的 <code>downloadUrl</code> 下载；若 <code>sha256</code> 非空，先计算文件哈希比对一致后再安装。") +
         "</div>" +
-        '<div class="api-section">' +
-          '<h2 class="faq-title">响应示例</h2>' +
-          '<pre class="code-block api-code"><code>' + escapeHtml(example) + "</code></pre>" +
-        "</div>" +
-        '<div class="api-section">' +
-          '<h2 class="faq-title">字段说明</h2>' +
-          '<div class="api-table"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody>' +
-            fields.map((f) => "<tr><td><code>" + escapeHtml(f[0]) + "</code></td><td>" + escapeHtml(f[1]) + "</td><td>" + escapeHtml(f[2]) + "</td></tr>").join("") +
-          "</tbody></table></div>" +
-        "</div>" +
-        '<div class="api-section" style="padding-bottom:64px">' +
-          '<h2 class="faq-title">客户端接入示例</h2>' +
-          '<pre class="code-block api-code"><code>' + escapeHtml(
-            "// Windows 客户端：只拉 Windows 接口，拉取最新安装包\n" +
-            "// GET https://tangyuan-wan.github.io/api/update/jianyue/windows.json\n" +
-            "// if (remote.fileReady && remote.versionCode > localVersionCode) {\n" +
-            "//     download(remote.downloadUrl);  // 或固定地址 /api/download/jianyue/windows\n" +
-            "//     if (remote.sha256) verifySha256(file, remote.sha256);\n" +
-            "// }\n\n" +
-            "// Android 客户端：GET /api/update/jianyue/android.json\n\n" +
-            "// 鸿蒙客户端：GET /api/update/jianyue/harmonyos.json\n" +
-            "// distribution == \"beta\" → 打开 remote.beta.url（邀测链接）\n" +
-            "// beta.url 为空或 beta.enabled == false 时表示邀测尚未开放"
-          ) + "</code></pre>" +
-          '<p class="api-note">' + icon("info", 15) + " 安装包托管在本仓库的 GitHub Releases（单附件上限 2 GiB）。发布新版：在 Releases 上传附件 → 打开管理后台 <code>/admin.html</code> 填写下载链接与版本 → 保存后自动同步本页所有更新接口。</p>" +
-        "</div>" +
+        note("所有安装包均托管在本仓库的 <strong>GitHub Releases</strong>（单附件上限 2 GiB），下载走官方 CDN；站点只保存版本信息，不受 Pages 100 MB 文件上限影响。") +
+
+        head("响应示例", "GET /api/update.json · 仅展示前 2 个工具") +
+        codeBlock("api-demo-json", "JSON", example) +
+
+        head("字段说明", fields.length + " 个字段") +
+        '<div class="api-table"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody>' +
+          fields.map((f) => "<tr><td><code>" + escapeHtml(f[0]) + "</code></td><td>" + escapeHtml(f[1]) + "</td><td>" + escapeHtml(f[2]) + "</td></tr>").join("") +
+        "</tbody></table></div>" +
+
+        head("客户端接入示例", "Windows · Android · HarmonyOS") +
+        codeBlock("api-demo-client", "示例", clientCode) +
+        note("安装包托管在本仓库的 GitHub Releases（单附件上限 2 GiB）。发布新版：在 Releases 上传附件 → 打开管理后台 <code>/admin.html</code> 填写下载链接与版本 → 保存后自动同步本页所有更新接口。") +
       "</div>"
     );
   }
@@ -1253,6 +1277,13 @@
     const urlBtn = e.target.closest("[data-copy-url]");
     if (urlBtn) {
       copyText(urlBtn.getAttribute("data-copy-url"), "接口地址已复制");
+      return;
+    }
+    const codeBtn = e.target.closest("[data-copy-code]");
+    if (codeBtn) {
+      const el = document.getElementById(codeBtn.getAttribute("data-copy-code"));
+      if (el) copyText(el.textContent, "内容已复制");
+      return;
     }
   });
 
