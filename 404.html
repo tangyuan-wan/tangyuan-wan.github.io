@@ -28,8 +28,8 @@
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
         </span>
-        <span class="brand-text" id="brandTitle">汤圆的日常</span>
-        <span class="brand-sub" id="brandSub">日常记录 · 工具下载</span>
+        <span class="brand-text" id="brandTitle">汤圆的博客</span>
+        <span class="brand-sub" id="brandSub" hidden></span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="./#/">首页</a>
@@ -69,7 +69,8 @@
       var s = window.SITE;
       document.title = "404 · " + s.title;
       document.getElementById("brandTitle").textContent = s.title;
-      document.getElementById("brandSub").textContent = s.subtitle;
+      var sub = document.getElementById("brandSub");
+      if (sub) { sub.textContent = s.subtitle || ""; sub.hidden = !s.subtitle; }
       document.getElementById("headerGithub").href = s.github;
       document.getElementById("footerText").textContent = "© " + s.since + "–" + new Date().getFullYear() + " " + s.author + " · 由 GitHub Pages 驱动";
     })();
