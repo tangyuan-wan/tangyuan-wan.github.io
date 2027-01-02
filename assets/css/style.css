@@ -1023,3 +1023,18 @@ main { flex: 1; }
   .music-dock-panel { width: min(234px, calc(100vw - 24px)); }
   .music-fab { margin-top: 0; width: 44px; height: 44px; }
 }
+
+/* 触摸设备（手机 / 平板）：关闭实时毛玻璃并略提高白底不透明度。
+   动态背景在手机上仍在播放，去掉逐帧重算的 backdrop blur 可显著减少掉帧。 */
+@media (hover: none) and (pointer: coarse) {
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  :root { --bg: rgba(255, 255, 255, .70); --bg-strong: rgba(255, 255, 255, .84); }
+  .site-header { background: rgba(255, 255, 255, .62); }
+  .hero-copy { background: rgba(255, 255, 255, .64); }
+  .feature-nav, .list-head, .detail-main .faq-title { background: rgba(255, 255, 255, .68); }
+  .site-footer { background: rgba(255, 255, 255, .66); }
+  .music-dock-panel { background: rgba(255, 255, 255, .72); }
+}
