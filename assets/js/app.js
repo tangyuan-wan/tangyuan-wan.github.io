@@ -356,6 +356,8 @@
   function layoutDeck(st) {
     if (!st) return;
     const total = st.cards.length;
+    /* 先还原自然高度再测量，避免上一轮设置的固定高度污染测量结果 */
+    st.cards.forEach((card) => { card.style.height = ""; });
     st.cards.forEach((card, i) => {
       const off = ((i - st.index) % total + total) % total;
       if (off === 0) {
@@ -374,9 +376,10 @@
       card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
     });
     const behind = Math.min(total - 1, 4);
-    /* 牌堆高度固定取最高卡片，切换时下方内容（如安装包下载板块）保持不动 */
+    /* 牌堆高度固定取最高卡片：所有卡片等高，切换时下方内容（如安装包下载板块）保持不动 */
     let maxH = 0;
     st.cards.forEach((c) => { if (c.offsetHeight > maxH) maxH = c.offsetHeight; });
+    st.cards.forEach((c) => { c.style.height = maxH + "px"; });
     st.stage.style.height = (maxH + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
   }
 
