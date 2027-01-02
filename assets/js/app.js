@@ -512,25 +512,44 @@
     );
   }
 
-  function featureSectionsBlock(sections, prefix) {
-    return sections.map((s, i) =>
-      '<section class="feature-section" id="' + prefix + "-" + i + '">' +
-        '<div class="feature-head">' +
-          '<span class="feature-icon">' + icon(s.icon || "box", 20) + "</span>" +
-          '<div><h3>' + escapeHtml(sectionName(s)) + "</h3><p>" + escapeHtml(sectionDesc(s)) + "</p></div>" +
+  function tipsBlock(tips, solo) {
+    if (!tips || !tips.length) return "";
+    return (
+      '<div class="feature-tips' + (solo ? " feature-tips-solo" : "") + '">' +
+        '<div class="feature-tips-label">' + icon("spark", 14) + "<span>使用提示</span></div>" +
+        '<div class="feature-tips-list">' +
+          tips.map((t) => '<p class="feat-tip">' + escapeHtml(t) + "</p>").join("") +
         "</div>" +
-        ((s.steps && s.steps.length)
-          ? '<ol class="guide-steps">' + s.steps.map((st, j) =>
-              '<li class="guide-step"><span class="guide-step-num">' + (j + 1) + "</span><div>" +
-                "<h4>" + escapeHtml(st.title) + "</h4><p>" + escapeHtml(st.body) + "</p></div></li>"
-            ).join("") + "</ol>"
-          : "") +
-        ((s.tips && s.tips.length)
-          ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
-              s.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>"
-          : "") +
-      "</section>"
-    ).join("");
+      "</div>"
+    );
+  }
+
+  function featureSectionsBlock(sections, prefix) {
+    return sections.map((s, i) => {
+      const steps = s.steps || [];
+      const tips = s.tips || [];
+      return (
+        '<section class="feature-section" id="' + prefix + "-" + i + '">' +
+          '<div class="feature-head">' +
+            '<span class="feature-icon">' + icon(s.icon || "box", 20) + "</span>" +
+            '<div class="feature-title"><h3>' + escapeHtml(sectionName(s)) + "</h3><p>" + escapeHtml(sectionDesc(s)) + "</p></div>" +
+            (steps.length ? '<span class="feature-count">' + steps.length + " 步</span>" : "") +
+          "</div>" +
+          (steps.length
+            ? '<div class="feature-cards">' + steps.map((st, j) =>
+                '<article class="feat-card">' +
+                  '<div class="feat-card-head">' +
+                    '<span class="feat-card-num">' + String(j + 1).padStart(2, "0") + "</span>" +
+                    "<h4>" + escapeHtml(st.title) + "</h4>" +
+                  "</div>" +
+                  "<p>" + escapeHtml(st.body) + "</p>" +
+                "</article>"
+              ).join("") + "</div>"
+            : "") +
+          tipsBlock(tips, false) +
+        "</section>"
+      );
+    }).join("");
   }
 
   function faqBlock(items, title) {
@@ -788,21 +807,25 @@
       { group: "安装与启动", q: "软件怎么自动检查新版本？", a: "请求更新 API 并比较 versionCode，详见「更新 API」页面。" }
     ];
     const faq = collectFaq(guide, sections).length ? collectFaq(guide, sections) : commonFaq;
+    const totalSteps = sections.reduce((n, s) => n + ((s.steps && s.steps.length) || 0), 0);
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "下载与使用说明", href: "#/download" }, { label: tool.name }]) +
           "<h1>" + escapeHtml(tool.name) + " · 下载与使用说明</h1><p>" + escapeHtml((guide && guide.intro) || tool.tagline) + "</p></div>" +
         '<div class="detail-grid">' +
           '<div class="detail-main">' +
-            '<h2 class="faq-title" style="margin-top:0">关于这个工具</h2>' +
-            '<p style="color:var(--muted);margin:0 0 20px">' + escapeHtml(tool.description) + "</p>" +
-            '<div class="tool-highlights">' + (tool.highlights || []).map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
-            (tool.releaseNotes ? '<div class="tips-box" style="margin-top:24px"><h3>v' + escapeHtml(tool.version) + " 更新内容</h3><p style=\"margin:0;color:var(--muted);font-size:13.5px\">" + escapeHtml(tool.releaseNotes) + "</p></div>" : "") +
+            '<section class="detail-block">' +
+              '<h2 class="detail-block-title">关于这个工具</h2>' +
+              '<p class="detail-block-text">' + escapeHtml(tool.description) + "</p>" +
+              '<div class="tool-highlights">' + (tool.highlights || []).map((h) => "<span>" + escapeHtml(h) + "</span>").join("") + "</div>" +
+              (tool.releaseNotes
+                ? '<div class="release-row"><span class="release-badge">v' + escapeHtml(tool.version) + '</span><div><strong>更新内容</strong><p>' + escapeHtml(tool.releaseNotes) + "</p></div></div>"
+                : "") +
+            "</section>" +
             featureNav(sections, "dl-feat") +
-            '<h2 class="faq-title" style="margin-top:30px">使用说明（按功能区分）</h2>' +
+            '<div class="list-head"><h2>使用说明</h2><span>' + sections.length + " 个功能 · " + totalSteps + " 步</span></div>" +
             featureSectionsBlock(sections, "dl-feat") +
-            ((guide && guide.tips && guide.tips.length) ? '<div class="tips-box"><h3>使用提示</h3><ul>' +
-              guide.tips.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" : "") +
+            (guide ? tipsBlock(guide.tips, true) : "") +
             faqBlock(faq, "常见问题") +
           "</div>" +
           sideDownloadCard(tool) +
