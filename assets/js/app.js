@@ -971,28 +971,6 @@
     );
   }
 
-  function aboutView() {
-    const paragraphs = SITE.about.split("\n\n").map((p) => "<p>" + escapeHtml(p) + "</p>").join("");
-    const emailLink = SITE.email ? '<a class="btn btn-secondary" href="mailto:' + escapeHtml(SITE.email) + '">发邮件</a>' : "";
-    return (
-      '<div class="wrap">' +
-        '<div class="page-head">' + breadcrumb([{ label: "关于" }]) +
-          "<h1>关于本站</h1><p>" + escapeHtml(SITE.subtitle || SITE.description) + "</p></div>" +
-        '<section class="about-panel">' + paragraphs +
-          '<h2 style="margin:0 0 10px;font-size:18px">标签与方向</h2>' +
-          '<div class="about-tags">' + (SITE.skills || []).map((s) => '<span class="pill pill-blue">' + escapeHtml(s) + "</span>").join("") + "</div>" +
-          '<div class="hero-actions">' +
-            '<a class="btn btn-primary" href="#/daily">' + icon("book", 18) + "看日常</a>" +
-            '<a class="btn btn-secondary" href="#/download">' + icon("download", 18) + "看工具</a>" +
-            '<a class="btn btn-secondary" href="#/api">' + icon("api", 18) + "更新 API</a>" +
-            '<a class="btn btn-secondary" href="' + escapeHtml(SITE.github) + '" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' +
-            emailLink +
-          "</div>" +
-        "</section>" +
-      "</div>"
-    );
-  }
-
   function notFoundView() {
     return (
       '<div class="wrap" style="text-align:center;padding:100px 0">' +
@@ -1265,10 +1243,6 @@
       app.innerHTML = apiView();
       title = "更新 API · " + SITE.title;
       description = "供桌面软件拉取最新版本号的 JSON 接口；包含版本号、下载地址与 SHA-256 校验值。";
-    } else if (hash === "#/about") {
-      setActiveNav("about");
-      app.innerHTML = aboutView();
-      title = "关于 · " + SITE.title;
     } else {
       setActiveNav("");
       app.innerHTML = notFoundView();
