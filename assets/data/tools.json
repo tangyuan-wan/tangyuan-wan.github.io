@@ -52,16 +52,16 @@
   {
     "id": "gongjvxiang",
     "name": "橙橘工具箱",
-    "version": "1.0.2.0791",
+    "version": "1.0.2.0800",
     "platform": "Windows 10 / 11 · 64 位",
     "summary": "Slint + C++ 桌面工具集合与构建打包环境",
-    "notes": "v1.0.2.0791 安装包约 758 MB，通过 GitHub Releases 托管（单附件上限 2 GiB），Release 发布后即可下载。",
-    "download_url": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0791/_1.0.2.0791_setup.exe",
-    "file_name": "_1.0.2.0791_setup.exe",
-    "file_size": 795245798,
-    "sha256": "",
-    "file_ready": false,
-    "published_at": "2026-11-29",
+    "notes": "v1.0.2.0800：更新检查适配平台子接口（Windows 优先 /api/update/gongjvxiang/windows.json）；启动工具与打开浏览器改为后台执行，点击卡片不再卡顿；OpenList 新版支持浏览器初始化引导。",
+    "download_url": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0800/_1.0.2.0800_setup.exe",
+    "file_name": "_1.0.2.0800_setup.exe",
+    "file_size": 873173126,
+    "sha256": "3fc33c0841c305592cd8d920ccb1d6c71155b4432bfdc29f3a81e179cb2c4e9c",
+    "file_ready": true,
+    "published_at": "2027-01-02",
     "beta_enabled": false,
     "beta_label": "申请鸿蒙邀测",
     "beta_url": "",
@@ -71,13 +71,13 @@
     "sort": 20,
     "platforms": {
       "windows": {
-        "version": "1.0.2.0791",
-        "fileName": "_1.0.2.0791_setup.exe",
-        "fileSize": 795245798,
-        "sha256": "",
-        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0791/_1.0.2.0791_setup.exe",
-        "fileReady": false,
-        "publishedAt": "2026-11-29"
+        "version": "1.0.2.0800",
+        "fileName": "_1.0.2.0800_setup.exe",
+        "fileSize": 873173126,
+        "sha256": "3fc33c0841c305592cd8d920ccb1d6c71155b4432bfdc29f3a81e179cb2c4e9c",
+        "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0800/_1.0.2.0800_setup.exe",
+        "fileReady": true,
+        "publishedAt": "2027-01-02"
       }
     }
   },

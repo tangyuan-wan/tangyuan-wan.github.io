@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "id": "gongjvxiang",
   "name": "橙橘工具箱",
-  "version": "1.0.2.0791",
-  "versionCode": 1020791,
-  "publishedAt": "2026-11-29",
+  "version": "1.0.2.0800",
+  "versionCode": 1020800,
+  "publishedAt": "2027-01-02",
   "platform": "Windows 10 / 11 · 64 位",
-  "fileName": "_1.0.2.0791_setup.exe",
-  "size": "758.4 MB",
-  "sha256": "",
-  "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0791/_1.0.2.0791_setup.exe",
+  "fileName": "_1.0.2.0800_setup.exe",
+  "size": "832.7 MB",
+  "sha256": "3fc33c0841c305592cd8d920ccb1d6c71155b4432bfdc29f3a81e179cb2c4e9c",
+  "downloadUrl": "https://github.com/tangyuan-wan/tangyuan-wan.github.io/releases/download/gongjvxiang-v1.0.2.0800/_1.0.2.0800_setup.exe",
   "checkUrl": "https://tangyuan-wan.github.io/api/update/gongjvxiang.json",
   "latestDownloadUrl": "https://tangyuan-wan.github.io/api/download/gongjvxiang",
   "platforms": [
     "windows"
   ],
   "releasePage": "https://tangyuan-wan.github.io/#/download/gongjvxiang",
-  "releaseNotes": "v1.0.2.0791 安装包约 758 MB，通过 GitHub Releases 托管（单附件上限 2 GiB），Release 发布后即可下载。",
+  "releaseNotes": "v1.0.2.0800：更新检查适配平台子接口（Windows 优先 /api/update/gongjvxiang/windows.json）；启动工具与打开浏览器改为后台执行，点击卡片不再卡顿；OpenList 新版支持浏览器初始化引导。",
   "mandatory": false,
-  "fileReady": false
+  "fileReady": true
 }
