@@ -94,7 +94,7 @@ main, .site-footer { position: relative; z-index: 1; }
 /* 轻透薄纱通用层：背景清晰可见，文字靠柔光托底保持对比 */
 .glass,
 .safe-card, .tool-card, .step-card, .side-card, .guide-step,
-.faq-item, .download-row, .guide-card, .about-panel {
+.faq-item, .download-row, .guide-card {
   background: var(--bg);
   backdrop-filter: blur(5px) saturate(1.08);
   -webkit-backdrop-filter: blur(5px) saturate(1.08);
@@ -429,9 +429,6 @@ main { flex: 1; }
 .guide-card h3 { margin: 0; font-size: 16px; font-weight: 750; }
 .guide-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 .guide-card-foot { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; align-items: center; }
-.about-panel { max-width: 760px; margin: 36px 0 64px; padding: 32px; border-radius: var(--radius); }
-.about-panel p { margin: 0 0 16px; color: var(--muted); }
-.about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; }
 
 /* 博客文章卡片 */
 .post-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -818,7 +815,6 @@ main { flex: 1; }
   .tool-actions { grid-template-columns: 1fr; }
   .download-row { grid-template-columns: 1fr; gap: 12px; }
   .download-date { display: none; }
-  .about-panel { padding: 22px; }
   .article-body { padding: 22px 20px; }
   .post-nav { grid-template-columns: 1fr; }
   .api-banner { flex-wrap: wrap; }
