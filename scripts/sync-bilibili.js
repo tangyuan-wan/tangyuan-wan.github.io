@@ -276,6 +276,7 @@ async function main() {
   let scanned = 0;
   const seen = new Set();
   const items = [];
+  let truncatedByAnon = false;
 
   while (scanned < LIMIT) {
     let page = null;
@@ -303,7 +304,11 @@ async function main() {
       break;
     }
     const list = page.items || [];
-    if (!list.length) break;
+    if (!list.length) {
+      // 上一页还声明 has_more / 有 offset，下一页却返回空：未登录访问被限制，拿不到更早的动态
+      if (scanned > 0 && offset) truncatedByAnon = true;
+      break;
+    }
     for (const it of list) {
       scanned++;
       const parsed = parseItem(it);
@@ -320,6 +325,11 @@ async function main() {
 
   items.sort((a, b) => b.date.localeCompare(a.date));
   console.log("检查动态 " + scanned + " 条，保留 " + items.length + " 条（图文 / 视频 / 专栏 / 转发）");
+  if (truncatedByAnon) {
+    console.warn("注意：未登录访问时，空间动态接口只返回最近 " + items.length + " 条，更早的动态被限制翻页。");
+    console.warn("      要同步全部动态：浏览器登录 B 站 → F12 → Network → 任一 api.bilibili.com 请求 → 复制 cookie 整行，");
+    console.warn("      保存为 github-blog/bilibili-cookie.txt（或用 --cookie 传入），再重新运行本脚本。");
+  }
   if (VERBOSE || DRY) {
     items.forEach((it, i) => {
       const preview = (it.title || it.content || it.forward || "").replace(/\n/g, " ").slice(0, 52);
@@ -327,6 +337,20 @@ async function main() {
     });
   }
   if (DRY) return;
+
+  const outFile = path.join(root, "assets/js/daily.js");
+  let existingCount = 0;
+  if (fs.existsSync(outFile)) {
+    try {
+      const sandbox = { window: {} };
+      vm.runInContext(fs.readFileSync(outFile, "utf8"), vm.createContext(sandbox), { filename: "daily.js" });
+      existingCount = ((sandbox.window.DAILY && sandbox.window.DAILY.items) || []).length;
+    } catch (e) {}
+  }
+  if (existingCount > items.length && !flag("--force")) {
+    console.warn("本次只取到 " + items.length + " 条，少于现有的 " + existingCount + " 条，已保留旧文件不覆盖（确认要覆盖请加 --force）。");
+    return;
+  }
 
   const data = {
     mid: MID,
@@ -336,7 +360,6 @@ async function main() {
   };
   const out = "/* 日常 —— 由 scripts/sync-bilibili.js 自动从哔哩哔哩动态同步生成，请勿手动修改 */\nwindow.DAILY = " +
     JSON.stringify(data, null, 2) + ";\n";
-  const outFile = path.join(root, "assets/js/daily.js");
   fs.writeFileSync(outFile, out, "utf8");
   console.log("已写入 " + path.relative(root, outFile));
 
