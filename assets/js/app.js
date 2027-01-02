@@ -374,7 +374,10 @@
       card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
     });
     const behind = Math.min(total - 1, 4);
-    st.stage.style.height = (st.cards[st.index].offsetHeight + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
+    /* 牌堆高度固定取最高卡片，切换时下方内容（如安装包下载板块）保持不动 */
+    let maxH = 0;
+    st.cards.forEach((c) => { if (c.offsetHeight > maxH) maxH = c.offsetHeight; });
+    st.stage.style.height = (maxH + (behind > 0 ? behind * 13 + 10 : 0)) + "px";
   }
 
   function goDeck(st, index) {
