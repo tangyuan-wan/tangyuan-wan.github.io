@@ -13,7 +13,6 @@
 | 下载 | `#/download`、`#/download/<id>` | 安装包、版本信息、SHA-256 校验值 |
 | 使用说明 | `#/guides`、`#/guide/<id>` | 按功能分区的完整功能说明与用法、使用提示、按功能分组的常见问题；下载详情页也直接展示同一套功能分区 |
 | 更新 API | `#/api` | 接口文档与客户端接入说明 |
-| 关于 | `#/about` | 个人介绍与站点说明 |
 
 视觉：山水仙境固定背景 + 缓慢飘动的云雾动效 + 青绿国风磨砂玻璃卡片，响应式适配手机；配套 Open Graph / canonical、`feed.xml`、`sitemap.xml`、`robots.txt`、自定义 `404.html`。
 
@@ -211,7 +210,7 @@ schtasks /Create /SC MINUTE /MO 30 /TN "B站动态日常同步" /TR "node C:\Use
 | `subtitle` | 空（留空则不显示副标题） | 导航副标题 |
 | `author` / `githubUsername` | `tangyuan-wan` | 署名与 GitHub 地址 |
 | `siteUrl` | `https://tangyuan-wan.github.io` | 自动派生，绑定自定义域名后自动切换 |
-| `email` | 空（选填） | 填写后关于页出现邮件按钮 |
+| `email` | 空（选填） | 站点联系邮箱（当前页面未展示） |
 
 改完后运行一次，所有派生文件同步刷新：
 
