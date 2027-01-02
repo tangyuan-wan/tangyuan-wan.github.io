@@ -94,7 +94,7 @@ main, .site-footer { position: relative; z-index: 1; }
 /* 轻透薄纱通用层：背景清晰可见，文字靠柔光托底保持对比 */
 .glass,
 .safe-card, .tool-card, .step-card, .side-card, .guide-step,
-.faq-item, .download-row, .guide-card {
+.faq-item, .download-row, .guide-card, .combo-card {
   background: var(--bg);
   backdrop-filter: blur(5px) saturate(1.08);
   -webkit-backdrop-filter: blur(5px) saturate(1.08);
@@ -429,6 +429,21 @@ main { flex: 1; }
 .guide-card h3 { margin: 0; font-size: 16px; font-weight: 750; }
 .guide-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 .guide-card-foot { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--subtle); display: flex; justify-content: space-between; align-items: center; }
+
+/* 下载与使用说明合并卡片 */
+.combo-list { display: grid; gap: 14px; padding: 36px 0 28px; }
+.combo-card { display: block; padding: 20px 24px; border-radius: var(--radius); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.combo-card:hover { border-color: rgba(13, 110, 99, .42); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.combo-head { display: flex; align-items: center; gap: 14px; }
+.combo-icon { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.combo-main { flex: 1; min-width: 0; }
+.combo-title { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 16px; }
+.combo-tagline { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.combo-meta { font-size: 12px; color: var(--subtle); margin-top: 5px; font-family: var(--mono); }
+.combo-go { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.combo-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-strong); align-items: center; }
+.combo-tags span { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-dark); }
+.combo-tags em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--subtle); }
 
 /* 博客文章卡片 */
 .post-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -814,6 +829,9 @@ main { flex: 1; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
   .tool-actions { grid-template-columns: 1fr; }
   .download-row { grid-template-columns: 1fr; gap: 12px; }
+  .combo-card { padding: 16px 18px; }
+  .combo-go { display: none; }
+  .combo-tags em { margin-left: 0; flex-basis: 100%; }
   .download-date { display: none; }
   .article-body { padding: 22px 20px; }
   .post-nav { grid-template-columns: 1fr; }
