@@ -5,9 +5,9 @@
 
 window.SITE = {
   /* ★ 站点身份：改 githubUsername / author / email 即可，其余自动派生 */
-  title: "汤圆的日常",
-  subtitle: "日常记录 · 工具下载",
-  description: "汤圆的日常：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。",
+  title: "汤圆的博客",
+  subtitle: "",
+  description: "汤圆的博客：记录生活里的片段，也放着自己写的小工具、安装包与使用说明。",
   author: "tangyuan-wan",
   githubUsername: "tangyuan-wan",      // GitHub 用户名，决定主页、仓库与站点地址
   customDomain: "",                    // 绑定自定义域名时填写，如 "blog.example.com"
