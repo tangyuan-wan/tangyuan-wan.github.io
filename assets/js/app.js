@@ -977,7 +977,7 @@
     return (
       '<div class="wrap">' +
         '<div class="page-head">' + breadcrumb([{ label: "关于" }]) +
-          "<h1>关于本站</h1><p>" + escapeHtml(SITE.subtitle) + "</p></div>" +
+          "<h1>关于本站</h1><p>" + escapeHtml(SITE.subtitle || SITE.description) + "</p></div>" +
         '<section class="about-panel">' + paragraphs +
           '<h2 style="margin:0 0 10px;font-size:18px">标签与方向</h2>' +
           '<div class="about-tags">' + (SITE.skills || []).map((s) => '<span class="pill pill-blue">' + escapeHtml(s) + "</span>").join("") + "</div>" +
@@ -1221,7 +1221,7 @@
 
   function render() {
     const hash = decodeURIComponent(location.hash || "#/").split("?")[0];
-    let title = SITE.title + " · " + SITE.subtitle;
+    let title = SITE.subtitle ? SITE.title + " · " + SITE.subtitle : SITE.title;
     let description = SITE.description;
 
     if (hash === "#/" || hash === "" || hash === "#") {
@@ -1318,7 +1318,11 @@
 
   /* ---------- 初始化 ---------- */
   document.getElementById("brandTitle").textContent = SITE.title;
-  document.getElementById("brandSub").textContent = SITE.subtitle;
+  const brandSub = document.getElementById("brandSub");
+  if (brandSub) {
+    brandSub.textContent = SITE.subtitle || "";
+    brandSub.hidden = !SITE.subtitle;
+  }
   document.getElementById("headerGithub").href = SITE.github;
   document.getElementById("footerGithub").href = SITE.github;
   document.getElementById("footerText").textContent =
